@@ -10,31 +10,43 @@
 <nav><a href="index.html">Skills</a> <a href="changelog.html">Changelog</a> <a href="spec.html">Specification</a> <a href="architecture.html">Architecture</a> <a href="decisions.html">Decisions</a> <a href="product-intent.html">Product intent</a></nav>
 <main>
 <h1>AI Frontier: Skill of the Week</h1>
-<p>One Agent Skill a week, for people who build software with AI coding agents.</p>
-<p>Each skill here comes out of daily work: running several products at once with Claude Code and other agents, and finding out which habits keep the work honest. A skill is a short set of instructions an agent loads when it needs them. It changes how the agent works, not what model it runs on.</p>
+<p><strong>One skill a week that makes an AI coding agent easier to work with.</strong></p>
+<p>Each skill comes out of daily work: running several products at once with AI coding agents, and finding out which habits keep the work honest. A skill is a short set of instructions an agent loads when it needs them. It changes how the agent works, not what model it runs on.</p>
 <h2>The skills</h2>
 <table>
 <thead>
 <tr>
 <th>#</th>
 <th>Skill</th>
-<th>What it does</th>
+<th>Use it when</th>
+<th>What you get</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>001</td>
 <td><a href="skills/001-scrum.html">SCRUM</a></td>
-<td>Answers "where are we?" in under a minute: done, next, at risk, and what needs you.</td>
+<td>You want to know where the work stands</td>
+<td>An answer you can read in a minute: done, next, at risk, and what needs you</td>
 </tr>
 </tbody>
 </table>
-<h2>How to use a skill</h2>
-<p>Each folder holds the skill itself (<code>SKILL.md</code>) and a page that explains it (<code>README.md</code>), with install steps for Claude Code and Claude.ai.</p>
-<p><strong>Claude Code:</strong> copy the skill's folder to <code>~/.claude/skills/&lt;name&gt;/</code>, or to <code>.claude/skills/&lt;name&gt;/</code> inside one repository.</p>
-<p><strong>Claude.ai:</strong> zip the skill's folder and upload it under Settings → Capabilities → Skills.</p>
-<h2>How the repository keeps itself honest</h2>
-<p>A checker refuses a skill with a malformed header, a missing page or a gap in the numbering, and every document is rendered into a browsable site under <code>docs/html/</code>. The rules are in the <a href="spec.html">specification</a>, the reasons are in the <a href="product-intent.html">product intent</a>, <a href="architecture.html">architecture</a> and <a href="decisions.html">decisions</a>, and every release is in the <a href="changelog.html">changelog</a>.</p>
+<h2>Use one in Claude Code</h2>
+<ol>
+<li>Open the skill's folder and read its page. It shows what the answer looks like.</li>
+<li>Copy the folder to <code>~/.claude/skills/</code>, and rename it without the number. For example, <code>001-scrum</code> becomes <code>scrum</code>. To use it in one project only, copy it to that project's <code>.claude/skills/</code> instead.</li>
+<li>Type its name, such as <code>/scrum</code>, or ask in your own words: "where are we?"</li>
+</ol>
+<p>For Claude.ai and other agents, see the install steps on each skill's page.</p>
+<h2>What every skill here has</h2>
+<ul>
+<li><strong>A real job.</strong> It came from work that kept repeating, not from a list of ideas.</li>
+<li><strong>A page in plain words:</strong> what it does, when to use it and how to install it.</li>
+<li><strong>Checks.</strong> A malformed skill, a missing page or a gap in the numbering is refused before it is committed.</li>
+</ul>
+<h2>How it is built</h2>
+<p>The <a href="spec.html">specification</a> says what the tools must do. The reasons are in the <a href="product-intent.html">product intent</a>, the <a href="architecture.html">architecture</a> and the <a href="decisions.html">decisions</a>. Every release is in the <a href="changelog.html">changelog</a>, and every document is also rendered as a page under <code>docs/html/</code>.</p>
+<p>Built by <a href="https://github.com/marshallguillory86">Marshall Guillory</a>.</p>
 </main>
 </body>
 </html>
