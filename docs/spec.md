@@ -1,0 +1,64 @@
+# Specification
+
+Version 0.1.0
+
+The repository publishes one Agent Skill a week. Two small tools keep it honest: a
+checker that refuses a malformed skill, and a site builder that renders every
+document into one browsable HTML site under `docs/html/`.
+
+## Layout
+
+```
+skills/NNN-slug/SKILL.md    the skill: YAML front matter, then instructions
+skills/NNN-slug/README.md   what it does, when to use it, how to install it
+README.md                   the index: links every skill folder
+CHANGELOG.md                one entry per release
+docs/spec.md                this file
+docs/html/                  generated; never edited by hand
+```
+
+## The checker: `tools/check_skills.py`
+
+`check(root: Path) -> list[str]` returns one plain sentence per problem, empty
+when the repository is sound. Run as `python tools/check_skills.py [ROOT]`, it
+prints each problem and exits 1, or exits 0 when there are none. ROOT defaults
+to the current directory.
+
+- C1. Every directory directly under `skills/` is named `NNN-slug`: three
+  digits, a hyphen, then a slug of lowercase letters, digits and hyphens.
+- C2. The numbers start at 001 and run with no gap and no repeat.
+- C3. Each skill folder holds `SKILL.md` and `README.md`.
+- C4. `SKILL.md` begins with front matter between two `---` lines, parsed as
+  YAML, with a `name` and a `description`.
+- C5. `name` equals the folder's slug and is at most 64 characters of
+  lowercase letters, digits and hyphens.
+- C6. `description` is a non-empty string of at most 1024 characters.
+- C7. The root `README.md` links each skill folder as `skills/NNN-slug/`.
+- C8. A missing `skills/` directory is a problem, and so is one with no skill.
+
+## The site builder: `tools/build_site.py`
+
+`build(root: Path) -> dict[str, str]` returns every page of the site, keyed by
+its path under `docs/html/`, without writing anything.
+
+- S1. `index.html` renders `README.md`; `changelog.html` renders
+  `CHANGELOG.md`; `spec.html` renders `docs/spec.md`.
+- S2. Each skill gets `skills/NNN-slug.html`: its `README.md` rendered, then
+  its `SKILL.md` shown whole, HTML-escaped, inside `<pre><code>`.
+- S3. A link to a `.md` file in the repository becomes a link to its page; a
+  link to a skill folder `skills/NNN-slug/` becomes `skills/NNN-slug.html`,
+  relative to the page it is on.
+- S4. Every page is a complete HTML document with a `<title>`, the same
+  navigation to the index, the changelog and the specification, and no
+  script.
+- S5. Building twice gives the same bytes.
+
+Run as `python tools/build_site.py [ROOT]` it writes the pages and removes any
+other file under `docs/html/`. With `--check` it writes nothing, prints the
+paths that differ, and exits 1 when the committed site is not what the sources
+build.
+
+## The gate: `make gate`
+
+Lint (ruff), the tests with branch coverage of `tools/` at 92% or more, the
+checker, and the site check. The pre-commit hook runs it.
