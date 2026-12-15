@@ -1,6 +1,6 @@
 # Product intent
 
-Version 0.1.0
+Version 0.2.0
 
 ## What this is
 
@@ -21,6 +21,6 @@ People who build software with AI coding agents and want habits they can copy, n
 - Not a fork or a copy of another skills collection. Every skill here is original.
 - Not a place for private material. A skill names no private product, person or internal rule.
 
-## Not decided yet
+## Licence
 
-- The licence. Until one is added, no reuse rights are granted beyond what GitHub's terms allow.
+MIT, so anyone may use, change and share the skills.

@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Specification</title>
-<style>body{font:16px/1.6 system-ui,sans-serif;margin:0 auto;padding:1rem 2rem;max-width:none}nav a{margin-right:1rem}pre{overflow-x:auto;background:#f6f6f6;padding:1rem}td,th{white-space:nowrap;padding:.2rem .6rem}@media (prefers-color-scheme:dark){body{background:#111;color:#eee}pre{background:#222}a{color:#8cf}}</style>
+<style>body{font:16px/1.6 system-ui,sans-serif;margin:0 auto;padding:1rem 2rem;max-width:none}nav a{margin-right:1rem}pre{overflow-x:auto;background:#f6f6f6;padding:1rem}table{display:block;overflow-x:auto}img{max-width:100%;height:auto}td,th{white-space:nowrap;padding:.2rem .6rem}@media (prefers-color-scheme:dark){body{background:#111;color:#eee}pre{background:#222}a{color:#8cf}}</style>
 </head>
 <body>
-<nav><a href="index.html">Skills</a> <a href="changelog.html">Changelog</a> <a href="spec.html">Specification</a> <a href="architecture.html">Architecture</a> <a href="decisions.html">Decisions</a> <a href="product-intent.html">Product intent</a></nav>
+<nav><a href="index.html">Skills</a> <a href="changelog.html">Changelog</a> <a href="spec.html">Specification</a> <a href="architecture.html">Architecture</a> <a href="decisions.html">Decisions</a> <a href="product-intent.html">Product intent</a> <a href="code-of-conduct.html">Code of conduct</a> <a href="contributing.html">Contributing</a> <a href="security.html">Security</a></nav>
 <main>
 <h1>Specification</h1>
-<p>Version 0.2.0</p>
+<p>Version 0.3.0</p>
 <p>The repository publishes one Agent Skill a week. Two small tools keep it honest: a
 checker that refuses a malformed skill, and a site builder that renders every
 document into one browsable HTML site under <code>docs/html/</code>.</p>
@@ -47,7 +47,8 @@ its path under <code>docs/html/</code>, without writing anything.</p>
 <ul>
 <li>S1. <code>index.html</code> renders <code>README.md</code>; <code>changelog.html</code> renders
   <code>CHANGELOG.md</code>; <code>spec.html</code> renders <code>docs/spec.md</code>. Any other <code>docs/NAME.md</code>
-  becomes <code>NAME.html</code>.</li>
+  becomes <code>NAME.html</code>, and so does any other document at the root, in lowercase
+  with hyphens. <code>AGENTS.md</code> and <code>CLAUDE.md</code> are for agents and get no page.</li>
 <li>S2. Each skill gets <code>skills/NNN-slug.html</code>: its <code>README.md</code> rendered, then
   its <code>SKILL.md</code> shown whole, HTML-escaped, inside <code>&lt;pre&gt;&lt;code&gt;</code>.</li>
 <li>S3. A link to a <code>.md</code> file in the repository becomes a link to its page; a
@@ -57,6 +58,10 @@ its path under <code>docs/html/</code>, without writing anything.</p>
   navigation to the index, the changelog, the specification and every other
   document, and no script.</li>
 <li>S5. Building twice gives the same bytes.</li>
+<li>S6. A link to a repository file with no page goes to that file on GitHub. A
+  link to a file that does not exist is left as it is.</li>
+<li>S7. An image in the repository is shown from its own file, relative to the
+  page it is on.</li>
 </ul>
 <p>Run as <code>python tools/build_site.py [ROOT]</code> it writes the pages and removes any
 other file under <code>docs/html/</code>. With <code>--check</code> it writes nothing, prints the

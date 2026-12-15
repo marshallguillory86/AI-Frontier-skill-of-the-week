@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Decisions</title>
-<style>body{font:16px/1.6 system-ui,sans-serif;margin:0 auto;padding:1rem 2rem;max-width:none}nav a{margin-right:1rem}pre{overflow-x:auto;background:#f6f6f6;padding:1rem}td,th{white-space:nowrap;padding:.2rem .6rem}@media (prefers-color-scheme:dark){body{background:#111;color:#eee}pre{background:#222}a{color:#8cf}}</style>
+<style>body{font:16px/1.6 system-ui,sans-serif;margin:0 auto;padding:1rem 2rem;max-width:none}nav a{margin-right:1rem}pre{overflow-x:auto;background:#f6f6f6;padding:1rem}table{display:block;overflow-x:auto}img{max-width:100%;height:auto}td,th{white-space:nowrap;padding:.2rem .6rem}@media (prefers-color-scheme:dark){body{background:#111;color:#eee}pre{background:#222}a{color:#8cf}}</style>
 </head>
 <body>
-<nav><a href="index.html">Skills</a> <a href="changelog.html">Changelog</a> <a href="spec.html">Specification</a> <a href="architecture.html">Architecture</a> <a href="decisions.html">Decisions</a> <a href="product-intent.html">Product intent</a></nav>
+<nav><a href="index.html">Skills</a> <a href="changelog.html">Changelog</a> <a href="spec.html">Specification</a> <a href="architecture.html">Architecture</a> <a href="decisions.html">Decisions</a> <a href="product-intent.html">Product intent</a> <a href="code-of-conduct.html">Code of conduct</a> <a href="contributing.html">Contributing</a> <a href="security.html">Security</a></nav>
 <main>
 <h1>Decisions</h1>
-<p>Version 0.1.0</p>
+<p>Version 0.2.0</p>
 <h2>ADR-001: the checks run locally (2026-12-15)</h2>
 <p><strong>Decision.</strong> <code>make gate</code> runs in a pre-commit hook. There is no hosted CI workflow.</p>
 <p><strong>Why.</strong> The whole gate takes seconds on a laptop, and one command cannot disagree with itself.</p>
@@ -23,6 +23,10 @@
 <p><strong>Decision.</strong> A skill lives in <code>skills/NNN-slug/</code>, numbered from 001 with no gap. The skill's name is the slug, without the number.</p>
 <p><strong>Why.</strong> The number gives the weekly order, and the name stays short when the skill is installed.</p>
 <p><strong>Cost.</strong> The folder must be renamed to the slug when it is installed.</p>
+<h2>ADR-004: the licence is MIT (2026-12-15)</h2>
+<p><strong>Decision.</strong> Everything here is under the MIT licence.</p>
+<p><strong>Why.</strong> A skill is meant to be copied into other people's projects, and MIT lets them do that with one condition: keep the notice.</p>
+<p><strong>Cost.</strong> Others may sell or change the skills without giving anything back.</p>
 </main>
 </body>
 </html>

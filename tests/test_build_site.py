@@ -140,6 +140,46 @@ def test_s3_rewrites_the_content_link_relative_to_output(
     assert after.count(expected) == before.count(expected) + 1
 
 
+def test_s1_root_documents_get_pages_but_agent_files_do_not(tmp_path, site):
+    (tmp_path / "CODE_OF_CONDUCT.md").write_text("# Be kind\n")
+    (tmp_path / "AGENTS.md").write_text("# For agents\n")
+    (tmp_path / "CLAUDE.md").write_text("# For one agent\n")
+    pages = build_site.build(tmp_path)
+    heading_end(pages["code-of-conduct.html"], "Be kind")
+    assert 'href="code-of-conduct.html">Code of conduct' in pages["index.html"]
+    assert "agents.html" not in pages
+    assert "claude.html" not in pages
+
+
+def test_s6_a_file_with_no_page_is_linked_on_github(tmp_path, site):
+    (tmp_path / "LICENSE").write_text("Terms")
+    with (tmp_path / "README.md").open("a") as document:
+        document.write("\n[Terms](LICENSE) [Nowhere](gone.txt)\n")
+    html = build_site.build(tmp_path)["index.html"]
+    assert f'href="{build_site.REPOSITORY}/blob/main/LICENSE"' in html
+    assert 'href="gone.txt"' in html
+
+
+@pytest.mark.parametrize(
+    "source,page,target,expected",
+    [
+        ("README.md", "index.html", "docs/cover.png", "../cover.png"),
+        (
+            "skills/001-sort/README.md",
+            "skills/001-sort.html",
+            "../../docs/cover.png",
+            "../../cover.png",
+        ),
+        ("README.md", "index.html", "https://example.com/a.svg", "https://example.com/a.svg"),
+    ],
+)
+def test_s7_an_image_is_found_from_its_page(tmp_path, site, source, page, target, expected):
+    (tmp_path / "docs/cover.png").touch()
+    with (tmp_path / source).open("a") as document:
+        document.write(f"\n![Cover]({target})\n")
+    assert f'src="{expected}"' in build_site.build(tmp_path)[page]
+
+
 @pytest.mark.parametrize(
     "page",
     ["index.html", "changelog.html", "spec.html", "skills/001-sort.html", "skills/002-file.html"],

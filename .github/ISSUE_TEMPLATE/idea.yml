@@ -1,0 +1,17 @@
+name: Suggest a skill
+description: A job you keep explaining to your agent.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: job
+    attributes:
+      label: The job that keeps repeating
+      description: What you ask for, how often, and what goes wrong today.
+    validations:
+      required: true
+  - type: textarea
+    id: good
+    attributes:
+      label: What a good answer looks like
+    validations:
+      required: true

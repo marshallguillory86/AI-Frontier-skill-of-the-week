@@ -1,0 +1,2 @@
+# The local pipeline run before every push: lint, tests under the coverage floor, the skill check and the site check.
+make gate

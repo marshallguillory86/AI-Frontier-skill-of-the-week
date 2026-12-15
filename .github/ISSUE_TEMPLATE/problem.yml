@@ -1,0 +1,33 @@
+name: A skill did not work
+description: The agent ignored it, answered wrongly, or the page about it is wrong.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Leave out customer names, emails and other private details.
+  - type: input
+    id: skill
+    attributes:
+      label: Skill
+      placeholder: "001-scrum"
+    validations:
+      required: true
+  - type: input
+    id: agent
+    attributes:
+      label: Agent and version
+      placeholder: "Claude Code 2.x"
+    validations:
+      required: true
+  - type: textarea
+    id: asked
+    attributes:
+      label: What you asked
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true

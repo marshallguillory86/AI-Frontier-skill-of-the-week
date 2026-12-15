@@ -2,8 +2,12 @@
 name = "ai-frontier-skill-of-the-week"
 version = "0.1.0"
 description = "One Agent Skill a week, checked and rendered."
+license = "MIT"
 requires-python = ">=3.11"
 dependencies = []
+
+[project.urls]
+Repository = "https://github.com/marshallguillory86/AI-Frontier-skill-of-the-week"
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6", "markdown>=3.6", "pyyaml>=6", "pre-commit>=3"]

@@ -1,4 +1,4 @@
-"""Render every document into one browsable site: the rules are S1 to S5 in docs/spec.md."""
+"""Render every document into one browsable site: the rules are S1 to S7 in docs/spec.md."""
 
 from __future__ import annotations
 
@@ -6,19 +6,24 @@ import html
 import posixpath
 import re
 import sys
+import tomllib
 from pathlib import Path
 
 import markdown
 from check_skills import FOLDER
 
 SITE = Path("docs/html")
+PROJECT = Path(__file__).resolve().parents[1] / "pyproject.toml"
+REPOSITORY = tomllib.loads(PROJECT.read_text(encoding="utf-8"))["project"]["urls"]["Repository"]
+FOR_AGENTS = {"AGENTS.md", "CLAUDE.md"}
 FIXED = {"README.md": ("index.html", "Skills"), "CHANGELOG.md": ("changelog.html", "Changelog"),
          "docs/spec.md": ("spec.html", "Specification")}
 Documents = dict[str, tuple[str, str]]
-HREF = re.compile(r'href="([^"]*)"')
+LINK = re.compile(r'(href|src)="([^"]*)"')
 H1 = re.compile(r"<h1[^>]*>(.*?)</h1>", re.DOTALL)
 STYLE = ("body{font:16px/1.6 system-ui,sans-serif;margin:0 auto;padding:1rem 2rem;max-width:none}"
          "nav a{margin-right:1rem}pre{overflow-x:auto;background:#f6f6f6;padding:1rem}"
+         "table{display:block;overflow-x:auto}img{max-width:100%;height:auto}"
          "td,th{white-space:nowrap;padding:.2rem .6rem}"
          "@media (prefers-color-scheme:dark){body{background:#111;color:#eee}"
          "pre{background:#222}a{color:#8cf}}")
@@ -32,10 +37,14 @@ def skill_folders(root: Path) -> list[str]:
 
 
 def documents(root: Path) -> Documents:
-    """Each document's page and navigation label: the fixed three, then the rest of docs/."""
-    others = sorted(p.stem for p in (root / "docs").glob("*.md") if p.name != "spec.md")
-    return FIXED | {f"docs/{stem}.md": (f"{stem}.html", stem.replace("-", " ").capitalize())
-                    for stem in others}
+    """Each document's page and navigation label: the fixed three, then docs/, then the root's."""
+    found = [f"docs/{p.name}" for p in sorted((root / "docs").glob("*.md"))]
+    found += [p.name for p in sorted(root.glob("*.md")) if p.name not in FOR_AGENTS]
+    docs = dict(FIXED)
+    for source in found:
+        slug = Path(source).stem.lower().replace("_", "-")
+        docs.setdefault(source, (f"{slug}.html", slug.replace("-", " ").capitalize()))
+    return docs
 
 
 def page_for(target: str, folders: list[str], docs: Documents) -> str | None:
@@ -50,23 +59,29 @@ def page_for(target: str, folders: list[str], docs: Documents) -> str | None:
     return None
 
 
-def relink(body: str, source: str, page: str, folders: list[str], docs: Documents) -> str:
-    """Point each link to a document or a skill folder at its page, relative to PAGE."""
+def relink(root: Path, body: str, source: str, page: str, docs: Documents) -> str:
+    """Point each link at its page, or at GitHub when it has none, and each image at its file."""
+    folders, start = skill_folders(root), posixpath.dirname(page) or "."
     here = posixpath.dirname(source)
 
     def swap(match: re.Match) -> str:
-        href = match.group(1)
+        kind, href = match.groups()
         if not href or re.match(r"^[a-z][a-z0-9+.-]*:|^#|^/", href, re.IGNORECASE):
             return match.group(0)
         path, _, anchor = href.partition("#")
         resolved = posixpath.normpath(posixpath.join(here, path))
         target = page_for(resolved + ("/" if path.endswith("/") else ""), folders, docs)
-        if target is None:
+        if target is not None:
+            found = posixpath.relpath(target, start)
+        elif not (root / resolved).exists():
             return match.group(0)
-        relative = posixpath.relpath(target, posixpath.dirname(page) or ".")
-        return f'href="{relative}{"#" + anchor if anchor else ""}"'
+        elif kind == "src":
+            found = posixpath.relpath(resolved, posixpath.join(SITE.as_posix(), start))
+        else:
+            found = f"{REPOSITORY}/blob/main/{resolved}"
+        return f'{kind}="{found}{"#" + anchor if anchor else ""}"'
 
-    return HREF.sub(swap, body)
+    return LINK.sub(swap, body)
 
 
 def document(title: str, page: str, body: str, docs: Documents) -> str:
@@ -96,14 +111,13 @@ def build(root: Path) -> dict[str, str]:
     for source, (page, _) in docs.items():
         path = root / source
         if path.is_file():
-            body = relink(render(path.read_text(encoding="utf-8")), source, page, folders,
-                          docs)
+            body = relink(root, render(path.read_text(encoding="utf-8")), source, page, docs)
             pages[page] = document(title_of(body, source), page, body, docs)
     for folder in folders:
         page, base = f"skills/{folder}.html", root / "skills" / folder
         readme, skill = base / "README.md", base / "SKILL.md"
         body = render(readme.read_text(encoding="utf-8")) if readme.is_file() else ""
-        body = relink(body, f"skills/{folder}/README.md", page, folders, docs)
+        body = relink(root, body, f"skills/{folder}/README.md", page, docs)
         if skill.is_file():
             body += ("\n<h2>SKILL.md</h2>\n<pre><code>"
                      + html.escape(skill.read_text(encoding="utf-8"), quote=False)

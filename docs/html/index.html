@@ -4,12 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI Frontier: Skill of the Week</title>
-<style>body{font:16px/1.6 system-ui,sans-serif;margin:0 auto;padding:1rem 2rem;max-width:none}nav a{margin-right:1rem}pre{overflow-x:auto;background:#f6f6f6;padding:1rem}td,th{white-space:nowrap;padding:.2rem .6rem}@media (prefers-color-scheme:dark){body{background:#111;color:#eee}pre{background:#222}a{color:#8cf}}</style>
+<style>body{font:16px/1.6 system-ui,sans-serif;margin:0 auto;padding:1rem 2rem;max-width:none}nav a{margin-right:1rem}pre{overflow-x:auto;background:#f6f6f6;padding:1rem}table{display:block;overflow-x:auto}img{max-width:100%;height:auto}td,th{white-space:nowrap;padding:.2rem .6rem}@media (prefers-color-scheme:dark){body{background:#111;color:#eee}pre{background:#222}a{color:#8cf}}</style>
 </head>
 <body>
-<nav><a href="index.html">Skills</a> <a href="changelog.html">Changelog</a> <a href="spec.html">Specification</a> <a href="architecture.html">Architecture</a> <a href="decisions.html">Decisions</a> <a href="product-intent.html">Product intent</a></nav>
+<nav><a href="index.html">Skills</a> <a href="changelog.html">Changelog</a> <a href="spec.html">Specification</a> <a href="architecture.html">Architecture</a> <a href="decisions.html">Decisions</a> <a href="product-intent.html">Product intent</a> <a href="code-of-conduct.html">Code of conduct</a> <a href="contributing.html">Contributing</a> <a href="security.html">Security</a></nav>
 <main>
 <h1>AI Frontier: Skill of the Week</h1>
+<p><a href="https://github.com/marshallguillory86/AI-Frontier-skill-of-the-week/blob/main/LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue" /></a>
+<a href="spec.html"><img alt="Agent Skills" src="https://img.shields.io/badge/format-Agent%20Skills-blue" /></a>
+<a href="decisions.html"><img alt="Coverage floor" src="https://img.shields.io/badge/coverage%20floor-92%25-brightgreen" /></a></p>
+<p><strong>See it:</strong> <a href="https://marshallguillory86.github.io/AI-Frontier-skill-of-the-week/html/">this repository as a site</a> · <a href="https://marshallguillory86.github.io/AI-Frontier-skill-of-the-week/html/skills/001-scrum.html">the first skill, SCRUM</a></p>
+<p><img alt="AI Frontier, Skill of the Week: someone asks &quot;where are we?&quot; and the agent answers with what is done, what is next, what is at risk and what needs them" src="../cover.png" /></p>
 <p><strong>One skill a week that makes an AI coding agent easier to work with.</strong></p>
 <p>Each skill comes out of daily work: running several products at once with AI coding agents, and finding out which habits keep the work honest. A skill is a short set of instructions an agent loads when it needs them. It changes how the agent works, not what model it runs on.</p>
 <h2>The skills</h2>
@@ -32,6 +37,11 @@
 </tbody>
 </table>
 <h2>Use one in Claude Code</h2>
+<p>Two commands install SCRUM for every project:</p>
+<pre><code class="language-bash">git clone https://github.com/marshallguillory86/AI-Frontier-skill-of-the-week.git
+mkdir -p ~/.claude/skills &amp;&amp; cp -R AI-Frontier-skill-of-the-week/skills/001-scrum ~/.claude/skills/scrum
+</code></pre>
+<p>Or do it by hand:</p>
 <ol>
 <li>Open the skill's folder and read its page. It shows what the answer looks like.</li>
 <li>Copy the folder to <code>~/.claude/skills/</code>, and rename it without the number. For example, <code>001-scrum</code> becomes <code>scrum</code>. To use it in one project only, copy it to that project's <code>.claude/skills/</code> instead.</li>
@@ -46,7 +56,23 @@
 </ul>
 <h2>How it is built</h2>
 <p>The <a href="spec.html">specification</a> says what the tools must do. The reasons are in the <a href="product-intent.html">product intent</a>, the <a href="architecture.html">architecture</a> and the <a href="decisions.html">decisions</a>. Every release is in the <a href="changelog.html">changelog</a>, and every document is also rendered as a page under <code>docs/html/</code>.</p>
-<p>Built by <a href="https://github.com/marshallguillory86">Marshall Guillory</a>.</p>
+<h2>Get in touch</h2>
+<ul>
+<li><strong>A problem or an idea for a skill:</strong> open an <a href="https://github.com/marshallguillory86/AI-Frontier-skill-of-the-week/issues/new/choose">issue</a>.</li>
+<li><strong>A change:</strong> read <a href="contributing.html">how to contribute</a> first.</li>
+<li><strong>Security:</strong> use the <a href="https://github.com/marshallguillory86/AI-Frontier-skill-of-the-week/security/advisories/new">private report form</a>, as the <a href="security.html">security policy</a> says. Never a public issue.</li>
+</ul>
+<p>Everyone here follows the <a href="code-of-conduct.html">code of conduct</a>.</p>
+<h2>Related projects</h2>
+<ul>
+<li><a href="https://github.com/marshallguillory86/maintainability-agent">maintainability-agent</a>: audits code and gives an AI agent a work order with a fixed scope.</li>
+<li><a href="https://github.com/marshallguillory86/secure-code-agent">secure-code-agent</a>: the same idea for security.</li>
+<li><a href="https://github.com/marshallguillory86/parallel-sessions">parallel-sessions</a>: runs several Claude Code sessions on one repository at once.</li>
+</ul>
+<h2>Support this work</h2>
+<p>These skills are free to use. If one saves you time, you can <a href="https://github.com/sponsors/marshallguillory86">sponsor the work on GitHub</a>. Sponsorship is optional and unlocks nothing.</p>
+<h2>License</h2>
+<p><a href="https://github.com/marshallguillory86/AI-Frontier-skill-of-the-week/blob/main/LICENSE">MIT</a>. Built by <a href="https://github.com/marshallguillory86">Marshall Guillory</a>.</p>
 </main>
 </body>
 </html>

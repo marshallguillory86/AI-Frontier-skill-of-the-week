@@ -1,6 +1,6 @@
 # Specification
 
-Version 0.2.0
+Version 0.3.0
 
 The repository publishes one Agent Skill a week. Two small tools keep it honest: a
 checker that refuses a malformed skill, and a site builder that renders every
@@ -44,7 +44,8 @@ its path under `docs/html/`, without writing anything.
 
 - S1. `index.html` renders `README.md`; `changelog.html` renders
   `CHANGELOG.md`; `spec.html` renders `docs/spec.md`. Any other `docs/NAME.md`
-  becomes `NAME.html`.
+  becomes `NAME.html`, and so does any other document at the root, in lowercase
+  with hyphens. `AGENTS.md` and `CLAUDE.md` are for agents and get no page.
 - S2. Each skill gets `skills/NNN-slug.html`: its `README.md` rendered, then
   its `SKILL.md` shown whole, HTML-escaped, inside `<pre><code>`.
 - S3. A link to a `.md` file in the repository becomes a link to its page; a
@@ -54,6 +55,10 @@ its path under `docs/html/`, without writing anything.
   navigation to the index, the changelog, the specification and every other
   document, and no script.
 - S5. Building twice gives the same bytes.
+- S6. A link to a repository file with no page goes to that file on GitHub. A
+  link to a file that does not exist is left as it is.
+- S7. An image in the repository is shown from its own file, relative to the
+  page it is on.
 
 Run as `python tools/build_site.py [ROOT]` it writes the pages and removes any
 other file under `docs/html/`. With `--check` it writes nothing, prints the
