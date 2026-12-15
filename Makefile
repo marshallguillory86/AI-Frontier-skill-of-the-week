@@ -5,14 +5,20 @@ PY := .venv/bin/python
 gate: lint test check
 	$(PY) tools/build_site.py --check
 
-lint:
+# The tools the gate needs. A fresh clone gets them on its first run.
+.venv/.ready: pyproject.toml
+	python3 -m venv .venv
+	$(PY) -m pip install -q -e ".[dev]"
+	@touch $@
+
+lint: .venv/.ready
 	.venv/bin/ruff check tools tests
 
-test:
+test: .venv/.ready
 	.venv/bin/pytest -q --cov --cov-report=term-missing
 
-check:
+check: .venv/.ready
 	$(PY) tools/check_skills.py
 
-site:
+site: .venv/.ready
 	$(PY) tools/build_site.py

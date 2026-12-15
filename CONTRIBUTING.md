@@ -11,8 +11,7 @@ Open an [issue](https://github.com/marshallguillory86/AI-Frontier-skill-of-the-w
 Set up once per clone:
 
 ```bash
-python3 -m venv .venv
-.venv/bin/pip install -e ".[dev]"
+make gate                      # also installs the tools into .venv
 .venv/bin/pre-commit install
 ```
 
