@@ -1,6 +1,6 @@
 # Specification
 
-Version 0.1.0
+Version 0.2.0
 
 The repository publishes one Agent Skill a week. Two small tools keep it honest: a
 checker that refuses a malformed skill, and a site builder that renders every
@@ -14,6 +14,7 @@ skills/NNN-slug/README.md   what it does, when to use it, how to install it
 README.md                   the index: links every skill folder
 CHANGELOG.md                one entry per release
 docs/spec.md                this file
+docs/*.md                   product intent, architecture and decisions
 docs/html/                  generated; never edited by hand
 ```
 
@@ -42,15 +43,16 @@ to the current directory.
 its path under `docs/html/`, without writing anything.
 
 - S1. `index.html` renders `README.md`; `changelog.html` renders
-  `CHANGELOG.md`; `spec.html` renders `docs/spec.md`.
+  `CHANGELOG.md`; `spec.html` renders `docs/spec.md`. Any other `docs/NAME.md`
+  becomes `NAME.html`.
 - S2. Each skill gets `skills/NNN-slug.html`: its `README.md` rendered, then
   its `SKILL.md` shown whole, HTML-escaped, inside `<pre><code>`.
 - S3. A link to a `.md` file in the repository becomes a link to its page; a
   link to a skill folder `skills/NNN-slug/` becomes `skills/NNN-slug.html`,
   relative to the page it is on.
 - S4. Every page is a complete HTML document with a `<title>`, the same
-  navigation to the index, the changelog and the specification, and no
-  script.
+  navigation to the index, the changelog, the specification and every other
+  document, and no script.
 - S5. Building twice gives the same bytes.
 
 Run as `python tools/build_site.py [ROOT]` it writes the pages and removes any
