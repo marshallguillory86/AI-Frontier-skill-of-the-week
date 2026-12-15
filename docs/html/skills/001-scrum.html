@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>001 · SCRUM: a status answer you can read in a minute</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;margin:0 auto;padding:1rem 2rem;max-width:none}nav a{margin-right:1rem}pre{overflow-x:auto;background:#f6f6f6;padding:1rem}td,th{white-space:nowrap;padding:.2rem .6rem}@media (prefers-color-scheme:dark){body{background:#111;color:#eee}pre{background:#222}a{color:#8cf}}</style>
+</head>
+<body>
+<nav><a href="../index.html">Skills</a> <a href="../changelog.html">Changelog</a> <a href="../spec.html">Specification</a> <a href="../architecture.html">Architecture</a> <a href="../decisions.html">Decisions</a> <a href="../product-intent.html">Product intent</a></nav>
+<main>
+<h1>001 · SCRUM: a status answer you can read in a minute</h1>
+<p>Ask an AI coding agent "where are we?" and you usually get a log: every file touched, every command run. This skill makes it answer the way a good team lead does at a daily scrum. It says what is done, what is next and what is at risk, and asks you only the questions that hold the work up.</p>
+<h2>What it does</h2>
+<ul>
+<li><strong>Checks before it speaks.</strong> It reads the repository, the open pull requests, the live version from production and the defect list. It does not answer from memory, and when it cannot read a source it says so.</li>
+<li><strong>Judges against the sprint goal.</strong> The first line says whether the work is on track for what the sprint promised, not just whether things were shipped.</li>
+<li><strong>Puts bad news first.</strong> Anything at risk comes early, before you have to ask.</li>
+<li><strong>Ends with what needs you.</strong> Each question comes with a recommendation and a reason. When nothing does, it says "Nothing needs you."</li>
+<li><strong>Keeps working.</strong> After the answer it carries on with the next item, unless that item waits on you.</li>
+</ul>
+<h2>When to use it</h2>
+<p>Say "scrum", "status", "standup", "where are we" or "what's next", or start the day with "good morning". It is for a quick read on work in progress, not for planning a sprint.</p>
+<h2>What the answer looks like</h2>
+<pre><code class="language-markdown">**Behind: the checkout fix is live, but the sprint's search goal has not started.**
+
+**Done** (since yesterday)
+- Customers can pay with a saved card (BUG-212), live.
+
+**Next**
+- The search index, started now, about a day by last week's estimate.
+
+**At risk**
+- Search may slip a day while the payment fix waits on review.
+
+**Needs you**
+- Should search include archived items? I recommend no, because nobody asked for them.
+</code></pre>
+<h2>Install</h2>
+<p><strong>Claude Code:</strong> copy the <code>001-scrum</code> folder to <code>~/.claude/skills/scrum/</code> for every project, or to <code>.claude/skills/scrum/</code> in one repository. Then type <code>/scrum</code>, or just ask "where are we?".</p>
+<p><strong>Claude.ai:</strong> download <a href="001-scrum.html">SKILL.md</a>, zip the folder, and upload it under Settings → Capabilities → Skills.</p>
+<p><strong>Other agents:</strong> most agents that read Agent Skills accept the same folder; see your agent's documentation for where skills live.</p>
+<h2>SKILL.md</h2>
+<pre><code>---
+name: scrum
+description: "Answer where the work stands, short and checked: done, next, at risk, and what needs the product owner. Use whenever they say SCRUM, status, standup, where are we, what is next, what is left, how much have we done, what is the plan for today, or open a new day with good morning. Not for planning a whole sprint and not for a personal day plan."
+---
+
+# SCRUM
+
+The product owner reads this between other things, often while running several products at once. They want to know in under a minute what changed, what happens next and whether they are holding anything up. They do not want a log.
+
+## Find out
+
+Read these, not your memory of them. Each is quick.
+
+1. The newest handoff or session notes, if the project keeps them.
+2. `git fetch`, then what merged since the last report, and open pull requests with their checks.
+3. The live version, from production itself, not from the code.
+4. The defect list or backlog: what is open, worst first. A list can lag, so check an entry against the code before you report it open.
+5. The current sprint and its goal on the roadmap, if the project has one: what has started, what has not, and the days left.
+6. What is running right now: background jobs, deploys, scheduled test runs.
+
+If a source cannot be read, say so in one line. Do not guess.
+
+## Answer
+
+```markdown
+**&lt;The one-sentence answer, judged against the sprint goal: on track, behind because of X, or finished.&gt;**
+
+**Done** (since &lt;when&gt;)
+- &lt;what a person can now do or no longer suffers&gt;, live or not yet live
+
+**Next**
+- &lt;what you are doing now&gt;, and when it should be finished
+- &lt;what follows&gt;
+
+**At risk**
+- &lt;what may not make it, and why&gt;
+
+**Needs you**
+- &lt;the question or thing to try, in plain words&gt;. I recommend &lt;X&gt;, because &lt;reason&gt;.
+```
+
+- At most three bullets in each part, about 150 words in all. The rest can wait for a question.
+- The first line must survive the sprint goal. Defects fixed and releases shipped are not "on track" when the goal has not been started; say that it has not.
+- Leave "At risk" out only when nothing is. Bad news comes from you, early, not from their next question.
+- "Done" means live, or say what is missing: "built, not released".
+- Open defects come before features in "Next".
+- Plain words first, the ticket number after: "the video upload fix (BUG-525)".
+- If nothing needs them, write "Nothing needs you." They look for that line.
+- Give a time only with a basis: a past run, an estimate on record. Otherwise say what it depends on.
+
+Then carry on with "Next" in the same turn, unless it waits on the product owner.
+</code></pre>
+</main>
+</body>
+</html>

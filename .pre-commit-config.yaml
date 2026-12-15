@@ -1,0 +1,9 @@
+repos:
+  - repo: local
+    hooks:
+      - id: gate
+        name: make gate (lint, tests with coverage, skill check, site check)
+        entry: make gate
+        language: system
+        pass_filenames: false
+        always_run: true

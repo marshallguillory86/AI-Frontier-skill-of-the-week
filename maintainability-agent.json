@@ -1,0 +1,7 @@
+{
+  "paths": {
+    "include_extensions": [".py", ".md"],
+    "exclude_patterns": [".git/", ".venv/", "__pycache__/", ".pytest_cache/", ".ruff_cache/",
+      "docs/html/", ".maintainability/", ".secure-code/"]
+  }
+}

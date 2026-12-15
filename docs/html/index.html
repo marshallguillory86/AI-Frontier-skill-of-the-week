@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Frontier: Skill of the Week</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;margin:0 auto;padding:1rem 2rem;max-width:none}nav a{margin-right:1rem}pre{overflow-x:auto;background:#f6f6f6;padding:1rem}td,th{white-space:nowrap;padding:.2rem .6rem}@media (prefers-color-scheme:dark){body{background:#111;color:#eee}pre{background:#222}a{color:#8cf}}</style>
+</head>
+<body>
+<nav><a href="index.html">Skills</a> <a href="changelog.html">Changelog</a> <a href="spec.html">Specification</a> <a href="architecture.html">Architecture</a> <a href="decisions.html">Decisions</a> <a href="product-intent.html">Product intent</a></nav>
+<main>
+<h1>AI Frontier: Skill of the Week</h1>
+<p>One Agent Skill a week, for people who build software with AI coding agents.</p>
+<p>Each skill here comes out of daily work: running several products at once with Claude Code and other agents, and finding out which habits keep the work honest. A skill is a short set of instructions an agent loads when it needs them. It changes how the agent works, not what model it runs on.</p>
+<h2>The skills</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Skill</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>001</td>
+<td><a href="skills/001-scrum.html">SCRUM</a></td>
+<td>Answers "where are we?" in under a minute: done, next, at risk, and what needs you.</td>
+</tr>
+</tbody>
+</table>
+<h2>How to use a skill</h2>
+<p>Each folder holds the skill itself (<code>SKILL.md</code>) and a page that explains it (<code>README.md</code>), with install steps for Claude Code and Claude.ai.</p>
+<p><strong>Claude Code:</strong> copy the skill's folder to <code>~/.claude/skills/&lt;name&gt;/</code>, or to <code>.claude/skills/&lt;name&gt;/</code> inside one repository.</p>
+<p><strong>Claude.ai:</strong> zip the skill's folder and upload it under Settings → Capabilities → Skills.</p>
+<h2>How the repository keeps itself honest</h2>
+<p>A checker refuses a skill with a malformed header, a missing page or a gap in the numbering, and every document is rendered into a browsable site under <code>docs/html/</code>. The rules are in the <a href="spec.html">specification</a>, the reasons are in the <a href="product-intent.html">product intent</a>, <a href="architecture.html">architecture</a> and <a href="decisions.html">decisions</a>, and every release is in the <a href="changelog.html">changelog</a>.</p>
+</main>
+</body>
+</html>

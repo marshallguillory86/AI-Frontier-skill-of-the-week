@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Decisions</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;margin:0 auto;padding:1rem 2rem;max-width:none}nav a{margin-right:1rem}pre{overflow-x:auto;background:#f6f6f6;padding:1rem}td,th{white-space:nowrap;padding:.2rem .6rem}@media (prefers-color-scheme:dark){body{background:#111;color:#eee}pre{background:#222}a{color:#8cf}}</style>
+</head>
+<body>
+<nav><a href="index.html">Skills</a> <a href="changelog.html">Changelog</a> <a href="spec.html">Specification</a> <a href="architecture.html">Architecture</a> <a href="decisions.html">Decisions</a> <a href="product-intent.html">Product intent</a></nav>
+<main>
+<h1>Decisions</h1>
+<p>Version 0.1.0</p>
+<h2>ADR-001: the checks run locally (2026-12-15)</h2>
+<p><strong>Decision.</strong> <code>make gate</code> runs in a pre-commit hook. There is no hosted CI workflow.</p>
+<p><strong>Why.</strong> The whole gate takes seconds on a laptop, and one command cannot disagree with itself.</p>
+<p><strong>Cost.</strong> A contributor who skips the hook is not stopped by the server, so a pull request needs the gate run before it is merged.</p>
+<h2>ADR-002: the rendered site is committed (2026-12-15)</h2>
+<p><strong>Decision.</strong> <code>docs/html/</code> is generated and committed with its sources. The gate refuses a commit where they differ.</p>
+<p><strong>Why.</strong> A reader can open the site from a clone with nothing installed.</p>
+<p><strong>Cost.</strong> Each document change also changes a generated file.</p>
+<h2>ADR-003: skills are numbered folders (2026-12-15)</h2>
+<p><strong>Decision.</strong> A skill lives in <code>skills/NNN-slug/</code>, numbered from 001 with no gap. The skill's name is the slug, without the number.</p>
+<p><strong>Why.</strong> The number gives the weekly order, and the name stays short when the skill is installed.</p>
+<p><strong>Cost.</strong> The folder must be renamed to the slug when it is installed.</p>
+</main>
+</body>
+</html>

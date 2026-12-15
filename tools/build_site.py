@@ -1,0 +1,156 @@
+"""Render every document into one browsable site: the rules are S1 to S5 in docs/spec.md."""
+
+from __future__ import annotations
+
+import html
+import posixpath
+import re
+import sys
+from pathlib import Path
+
+import markdown
+from check_skills import FOLDER
+
+SITE = Path("docs/html")
+FIXED = {"README.md": ("index.html", "Skills"), "CHANGELOG.md": ("changelog.html", "Changelog"),
+         "docs/spec.md": ("spec.html", "Specification")}
+Documents = dict[str, tuple[str, str]]
+HREF = re.compile(r'href="([^"]*)"')
+H1 = re.compile(r"<h1[^>]*>(.*?)</h1>", re.DOTALL)
+STYLE = ("body{font:16px/1.6 system-ui,sans-serif;margin:0 auto;padding:1rem 2rem;max-width:none}"
+         "nav a{margin-right:1rem}pre{overflow-x:auto;background:#f6f6f6;padding:1rem}"
+         "td,th{white-space:nowrap;padding:.2rem .6rem}"
+         "@media (prefers-color-scheme:dark){body{background:#111;color:#eee}"
+         "pre{background:#222}a{color:#8cf}}")
+
+
+def skill_folders(root: Path) -> list[str]:
+    skills = root / "skills"
+    if not skills.is_dir():
+        return []
+    return sorted(p.name for p in skills.iterdir() if p.is_dir() and FOLDER.match(p.name))
+
+
+def documents(root: Path) -> Documents:
+    """Each document's page and navigation label: the fixed three, then the rest of docs/."""
+    others = sorted(p.stem for p in (root / "docs").glob("*.md") if p.name != "spec.md")
+    return FIXED | {f"docs/{stem}.md": (f"{stem}.html", stem.replace("-", " ").capitalize())
+                    for stem in others}
+
+
+def page_for(target: str, folders: list[str], docs: Documents) -> str | None:
+    """The page a repository path is shown on, or None when it has none."""
+    if target in docs:
+        return docs[target][0]
+    parts = target.rstrip("/").split("/")
+    if len(parts) >= 2 and parts[0] == "skills" and parts[1] in folders:
+        rest = parts[2:]
+        if not rest or (len(rest) == 1 and rest[0].endswith(".md")):
+            return f"skills/{parts[1]}.html"
+    return None
+
+
+def relink(body: str, source: str, page: str, folders: list[str], docs: Documents) -> str:
+    """Point each link to a document or a skill folder at its page, relative to PAGE."""
+    here = posixpath.dirname(source)
+
+    def swap(match: re.Match) -> str:
+        href = match.group(1)
+        if not href or re.match(r"^[a-z][a-z0-9+.-]*:|^#|^/", href, re.IGNORECASE):
+            return match.group(0)
+        path, _, anchor = href.partition("#")
+        resolved = posixpath.normpath(posixpath.join(here, path))
+        target = page_for(resolved + ("/" if path.endswith("/") else ""), folders, docs)
+        if target is None:
+            return match.group(0)
+        relative = posixpath.relpath(target, posixpath.dirname(page) or ".")
+        return f'href="{relative}{"#" + anchor if anchor else ""}"'
+
+    return HREF.sub(swap, body)
+
+
+def document(title: str, page: str, body: str, docs: Documents) -> str:
+    up = "../" * page.count("/")
+    links = " ".join(f'<a href="{up}{href}">{label}</a>' for href, label in docs.values())
+    return ("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
+            "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n"
+            f"<title>{html.escape(title)}</title>\n<style>{STYLE}</style>\n</head>\n<body>\n"
+            f"<nav>{links}</nav>\n<main>\n{body}\n</main>\n</body>\n</html>\n")
+
+
+def title_of(body: str, fallback: str) -> str:
+    found = H1.search(body)
+    text = re.sub(r"<[^>]+>", "", found.group(1)).strip() if found else ""
+    return html.unescape(text) or fallback
+
+
+def render(text: str) -> str:
+    return markdown.markdown(text, extensions=["tables", "fenced_code"])
+
+
+def build(root: Path) -> dict[str, str]:
+    """Every page of the site, keyed by its path under docs/html/; writes nothing."""
+    root = Path(root)
+    folders, docs = skill_folders(root), documents(root)
+    pages = {}
+    for source, (page, _) in docs.items():
+        path = root / source
+        if path.is_file():
+            body = relink(render(path.read_text(encoding="utf-8")), source, page, folders,
+                          docs)
+            pages[page] = document(title_of(body, source), page, body, docs)
+    for folder in folders:
+        page, base = f"skills/{folder}.html", root / "skills" / folder
+        readme, skill = base / "README.md", base / "SKILL.md"
+        body = render(readme.read_text(encoding="utf-8")) if readme.is_file() else ""
+        body = relink(body, f"skills/{folder}/README.md", page, folders, docs)
+        if skill.is_file():
+            body += ("\n<h2>SKILL.md</h2>\n<pre><code>"
+                     + html.escape(skill.read_text(encoding="utf-8"), quote=False)
+                     + "</code></pre>")
+        pages[page] = document(title_of(body, folder), page, body, docs)
+    return pages
+
+
+def existing(site: Path) -> dict[str, bytes]:
+    if not site.is_dir():
+        return {}
+    return {p.relative_to(site).as_posix(): p.read_bytes() for p in site.rglob("*") if p.is_file()}
+
+
+def differences(root: Path) -> list[str]:
+    built = {k: v.encode("utf-8") for k, v in build(root).items()}
+    have = existing(root / SITE)
+    return ([f"changed: {p}" for p in sorted(built) if p in have and have[p] != built[p]]
+            + [f"missing: {p}" for p in sorted(built) if p not in have]
+            + [f"extra: {p}" for p in sorted(have) if p not in built])
+
+
+def write(root: Path) -> None:
+    site = root / SITE
+    pages = build(root)
+    for name in existing(site):
+        if name not in pages:
+            (site / name).unlink()
+    for name, text in pages.items():
+        (site / name).parent.mkdir(parents=True, exist_ok=True)
+        (site / name).write_text(text, encoding="utf-8")
+    for folder in sorted((p for p in site.rglob("*") if p.is_dir()), reverse=True):
+        if not any(folder.iterdir()):
+            folder.rmdir()
+
+
+def main(argv: list[str]) -> int:
+    words = [w for w in argv if w != "--check"]
+    root = Path(words[0]) if words else Path.cwd()
+    if "--check" in argv:
+        found = differences(root)
+        for line in found:
+            print(line)
+        return 1 if found else 0
+    write(root)
+    return 0
+
+
+if __name__ == "__main__":  # pragma: no cover
+    sys.exit(main(sys.argv[1:]))

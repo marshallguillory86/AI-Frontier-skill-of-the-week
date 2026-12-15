@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Architecture</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;margin:0 auto;padding:1rem 2rem;max-width:none}nav a{margin-right:1rem}pre{overflow-x:auto;background:#f6f6f6;padding:1rem}td,th{white-space:nowrap;padding:.2rem .6rem}@media (prefers-color-scheme:dark){body{background:#111;color:#eee}pre{background:#222}a{color:#8cf}}</style>
+</head>
+<body>
+<nav><a href="index.html">Skills</a> <a href="changelog.html">Changelog</a> <a href="spec.html">Specification</a> <a href="architecture.html">Architecture</a> <a href="decisions.html">Decisions</a> <a href="product-intent.html">Product intent</a></nav>
+<main>
+<h1>Architecture</h1>
+<p>Version 0.1.0</p>
+<p>The repository is text plus two small Python tools. There is no server, database or deployment.</p>
+<pre><code>skills/NNN-slug/   the product: SKILL.md and README.md
+      |
+      +--&gt; tools/check_skills.py   refuses a malformed skill
+      |
+      +--&gt; tools/build_site.py     renders the documents
+                  |
+                  v
+             docs/html/            the committed site
+</code></pre>
+<h2>Parts</h2>
+<ul>
+<li><strong>Skills</strong> are the source. Nothing in a skill depends on the tools, so a folder can be copied out and used alone.</li>
+<li><strong>The checker</strong> reads the skills and the root <code>README.md</code>, and writes nothing.</li>
+<li><strong>The site builder</strong> reads the documents and writes only under <code>docs/html/</code>. It takes the rule for a skill folder's name from the checker, so the two cannot disagree.</li>
+<li><strong>The gate</strong>, <code>make gate</code>, runs lint, tests, the checker and the site check. The pre-commit hook runs the same command.</li>
+</ul>
+<p>What each tool must do is in the <a href="spec.html">specification</a>. Why it is built this way is in the <a href="decisions.html">decisions</a>.</p>
+</main>
+</body>
+</html>
