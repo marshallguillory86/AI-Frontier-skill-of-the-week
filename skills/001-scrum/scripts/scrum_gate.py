@@ -41,7 +41,7 @@ NOTES = re.compile(r"/\.claude/projects/[^/]+/memory/[^/]+\.md$")
 PLAIN = {
     "ls", "cat", "head", "tail", "wc", "grep", "egrep", "fgrep", "cut", "tr", "jq", "date", "pwd", "cd", "echo",
     "true", "false", "basename", "dirname", "realpath", "stat", "file", "du", "df", "uptime", "ps", "which", "diff",
-    "comm", "column", "uname", "sleep",
+    "comm", "column", "uname", "sleep", "rg", "find",
 }
 # Commands that read unless they are given one of these.
 UNLESS = {
@@ -50,8 +50,8 @@ UNLESS = {
     "find": ("-exec", "-ok", "-delete", "-fprint", "-fls"),
 }
 GIT = {
-    "status", "log", "diff", "show", "rev-parse", "rev-list", "ls-files", "ls-tree", "grep", "describe", "merge-base",
-    "blame", "cat-file", "shortlog", "ls-remote",
+    "status", "log", "diff", "show", "rev-parse", "rev-list", "ls-files", "ls-tree", "describe", "merge-base", "blame",
+    "cat-file", "shortlog", "ls-remote",
 }
 GIT_RUNS = ("--output", "--upload-pack", "--exec", "-O", "--open-files-in-pager", "--ext-diff", "--textconv")
 GIT_LISTS = {
@@ -106,21 +106,33 @@ def git_reads(args: list[str]) -> bool:
     if not args or any(a.startswith(GIT_RUNS) for a in args):
         return False
     verb, rest = args[0], args[1:]
-    if verb == "grep" and any(grouped(a, "O") for a in rest):
-        return False
-    if verb == "fetch":
-        return all(a in ("-q", "--quiet", "--all", "--prune", "-p", "--tags") or re.match(r"^[\w./][\w./-]*$", a)
-                   for a in rest)
     if verb in GIT_LISTS:
-        searching = any(a in GIT_SEARCHES for a in rest)
-        known = GIT_LISTS[verb] | GIT_SEARCHES
-        return bool(rest or verb == "branch") and all(
-            a in known or searching and not a.startswith("-") for a in rest)
-    if verb == "remote":
-        return rest in ([], ["-v"]) or rest[0] in ("show", "get-url")
-    if verb in ("worktree", "stash"):
-        return rest[:1] == ["list"]
+        return git_lists(verb, rest)
+    if verb in GIT_SOME:
+        return GIT_SOME[verb](rest)
     return verb in GIT
+
+
+def git_lists(verb: str, rest: list[str]) -> bool:
+    """git branch and git tag make or delete one unless they are asked to list."""
+    searching = any(a in GIT_SEARCHES for a in rest)
+    known = GIT_LISTS[verb] | GIT_SEARCHES
+    return bool(rest or verb == "branch") and all(a in known or searching and not a.startswith("-") for a in rest)
+
+
+def git_fetches(rest: list[str]) -> bool:
+    return all(a in ("-q", "--quiet", "--all", "--prune", "-p", "--tags") or re.match(r"^[\w./][\w./-]*$", a)
+               for a in rest)
+
+
+# git commands that read only with these arguments.
+GIT_SOME = {
+    "fetch": git_fetches,
+    "grep": lambda rest: not any(grouped(a, "O") for a in rest),
+    "remote": lambda rest: rest in ([], ["-v"]) or rest[0] in ("show", "get-url"),
+    "worktree": lambda rest: rest[:1] == ["list"],
+    "stash": lambda rest: rest[:1] == ["list"],
+}
 
 
 def gh_reads(args: list[str]) -> bool:
@@ -154,24 +166,23 @@ def step_reads(words: list[str]) -> bool:
 
 
 def known_reads(name: str, args: list[str]) -> bool:
-    if name in PLAIN:
-        return True
-    if name == "sort" and any(grouped(a, "o") for a in args):
+    if name in UNLESS and any(a.startswith(UNLESS[name]) for a in args):
         return False
-    if name in UNLESS:
-        return not any(a.startswith(UNLESS[name]) for a in args)
-    if name == "uniq":
-        return sum(not a.startswith("-") for a in args) < 2
-    if name == "sed":
-        return len(args) > 1 and args[0] == "-n" and bool(re.match(r"^\d+(,(\d+|\$))?p$", args[1])) and not any(
-            a.startswith("-") for a in args[2:])
-    if name == "git":
-        return git_reads(args)
-    if name == "gh":
-        return gh_reads(args)
-    if name == "curl":
-        return curl_reads(args)
-    return False
+    return name in PLAIN or name in SOME and SOME[name](args)
+
+
+def sed_prints(args: list[str]) -> bool:
+    """Only sed -n with a line range to print, such as 1,20p."""
+    return len(args) > 1 and args[0] == "-n" and bool(re.match(r"^\d+(,(\d+|\$))?p$", args[1])) and not any(
+        a.startswith("-") for a in args[2:])
+
+
+# Commands that read only with some arguments.
+SOME = {
+    "git": git_reads, "gh": gh_reads, "curl": curl_reads, "sed": sed_prints,
+    "sort": lambda args: not any(grouped(a, "o") for a in args),
+    "uniq": lambda args: sum(not a.startswith("-") for a in args) < 2,
+}
 
 
 def command_reads(command: str) -> bool:
@@ -184,6 +195,8 @@ def command_reads(command: str) -> bool:
         if command[at] in " \t\r":
             at += 1
             continue
+        if command[at] == "#":  # a comment could hide a quote, and with it the next line
+            return False
         for kind in (NOWHERE, BETWEEN, WORD):
             found = kind.match(command, at)
             if found:
