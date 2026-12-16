@@ -10,13 +10,14 @@
 <nav><a href="index.html">Skills</a> <a href="changelog.html">Changelog</a> <a href="spec.html">Specification</a> <a href="architecture.html">Architecture</a> <a href="decisions.html">Decisions</a> <a href="product-intent.html">Product intent</a> <a href="code-of-conduct.html">Code of conduct</a> <a href="contributing.html">Contributing</a> <a href="security.html">Security</a></nav>
 <main>
 <h1>Specification</h1>
-<p>Version 0.3.0</p>
+<p>Version 0.4.0</p>
 <p>The repository publishes one Agent Skill a week. Two small tools keep it honest: a
 checker that refuses a malformed skill, and a site builder that renders every
 document into one browsable HTML site under <code>docs/html/</code>.</p>
 <h2>Layout</h2>
 <pre><code>skills/NNN-slug/SKILL.md    the skill: YAML front matter, then instructions
 skills/NNN-slug/README.md   what it does, when to use it, how to install it
+skills/NNN-slug/scripts/    optional: code the skill runs, tested under tests/
 README.md                   the index: links every skill folder
 CHANGELOG.md                one entry per release
 docs/spec.md                this file
@@ -67,8 +68,24 @@ its path under <code>docs/html/</code>, without writing anything.</p>
 other file under <code>docs/html/</code>. With <code>--check</code> it writes nothing, prints the
 paths that differ, and exits 1 when the committed site is not what the sources
 build.</p>
+<h2>The SCRUM hook: <code>skills/001-scrum/scripts/scrum_gate.py</code></h2>
+<p>Claude Code runs it before every tool call once the skill is used in a session.</p>
+<ul>
+<li>H1. From the day's first scrum until the person replies, a call that is not
+  known to read only is refused, with the reason.</li>
+<li>H2. A reply is what the person typed, or their answer in a question dialog.
+  Another session's message, a background task's notice, another hook's text
+  and the scrum command itself are not replies.</li>
+<li>H3. A shell command is allowed only when every step of it is on the read-only
+  list or in <code>allow.txt</code>. Whatever the hook cannot parse is refused.</li>
+<li>H4. The session's own notes may be written, and another session may be told
+  "waiting for the scrum".</li>
+<li>H5. After a reply, nothing more is refused that day. A scrum on a new day
+  waits again.</li>
+<li>H6. When no scrum can be found in the transcript, the person is asked.</li>
+</ul>
 <h2>The gate: <code>make gate</code></h2>
-<p>Lint (ruff), the tests with branch coverage of <code>tools/</code> at 92% or more, the
+<p>Lint (ruff), the tests with branch coverage of <code>tools/</code> and <code>skills/</code> at 92% or more, the
 checker, and the site check. The pre-commit hook runs it.</p>
 </main>
 </body>

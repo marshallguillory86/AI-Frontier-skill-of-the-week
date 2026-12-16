@@ -16,7 +16,7 @@ Each skill comes out of daily work: running several products at once with AI cod
 
 | # | Skill | Use it when | What you get |
 | --- | --- | --- | --- |
-| 001 | [SCRUM](skills/001-scrum/) | You want to know where the work stands | An answer you can read in a minute: done, next, at risk, and what needs you |
+| 001 | [SCRUM](skills/001-scrum/) | You start the day, or want to know where the work stands | Done, at risk, and a plan for today that waits for your answer before anything starts |
 
 ## Use one in Claude Code
 

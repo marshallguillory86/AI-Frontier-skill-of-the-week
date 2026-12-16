@@ -1,11 +1,23 @@
 ---
 name: scrum
-description: "Answer where the work stands, short and checked: done, next, at risk, and what needs the product owner. Use whenever they say SCRUM, status, standup, where are we, what is next, what is left, how much have we done, what is the plan for today, or open a new day with good morning. Not for planning a whole sprint and not for a personal day plan."
+description: "Hold the daily scrum with the product owner: show where the sprint goal stands, propose today's plan, then stop and wait for their answer before any work starts. Use whenever they say SCRUM, standup, good morning, what is the plan for today, where are we, what is next, or what is left. Not for planning a whole sprint and not for a personal day plan."
+hooks:
+  PreToolUse:
+    - matcher: "*"
+      hooks:
+        - type: command
+          command: 'f="$CLAUDE_PROJECT_DIR/.claude/skills/scrum/scripts/scrum_gate.py"; [ -f "$f" ] || f="$HOME/.claude/skills/scrum/scripts/scrum_gate.py"; exec python3 "$f"'
 ---
 
 # SCRUM
 
-The product owner reads this between other things, often while running several products at once. They want to know in under a minute what changed, what happens next and whether they are holding anything up. They do not want a log.
+The product owner reads this between other things, often while running several products at once. They want to know in under a minute what changed, agree today's plan, and clear what is in the way. They do not want a log.
+
+## Start clean
+
+A scrum works best in a fresh session. No skill can run `/clear`; only the product owner can. If this session already holds earlier work, save what the next session needs in your notes, then say: "Saved. Type /clear, then /scrum." and stop there. If they would rather go on here, go on.
+
+If today's plan is already agreed and they only ask where things stand, give the report without the plan question, and the agreed work carries on.
 
 ## Find out
 
@@ -28,24 +40,36 @@ If a source cannot be read, say so in one line. Do not guess.
 **Done** (since <when>)
 - <what a person can now do or no longer suffers>, live or not yet live
 
-**Next**
-- <what you are doing now>, and when it should be finished
-- <what follows>
+**Plan for today** (proposed, nothing has started)
+1. <the first thing, and how it moves the sprint goal>
+2. <what follows>
 
 **At risk**
 - <what may not make it, and why>
 
 **Needs you**
 - <the question or thing to try, in plain words>. I recommend <X>, because <reason>.
+
+**Is this the right plan for today, or what should change?**
 ```
 
 - At most three bullets in each part, about 150 words in all. The rest can wait for a question.
 - The first line must survive the sprint goal. Defects fixed and releases shipped are not "on track" when the goal has not been started; say that it has not.
 - Leave "At risk" out only when nothing is. Bad news comes from you, early, not from their next question.
 - "Done" means live, or say what is missing: "built, not released".
-- Open defects come before features in "Next".
+- Open defects come before features in the plan.
 - Plain words first, the ticket number after: "the video upload fix (BUG-525)".
-- If nothing needs them, write "Nothing needs you." They look for that line.
+- If nothing else needs them, write "Nothing else needs you." They look for that line. The question about the plan is always asked.
 - Give a time only with a basis: a past run, an estimate on record. Otherwise say what it depends on.
 
-Then carry on with "Next" in the same turn, unless it waits on the product owner.
+## Then stop and wait
+
+The scrum is a conversation, and the plan is the product owner's to change. End your turn after the question. Until they answer:
+
+- Start nothing: no edits, commits, sub-agents, pushes, releases or timers. "Good morning" and silence are not a yes.
+- Do not ask another session to start anything. Answer a session that writes to you with "waiting for the scrum".
+- One exception: a release or deploy already under way is finished safely, and you say so in the scrum.
+
+In Claude Code a hook in this skill holds you to it: until the person replies, only reading works. Use simple read-only commands, one step at a time, with no `$(...)` and no scripts. If something is refused, do not look for a way round it; finish the scrum and wait.
+
+When they answer, change the plan to match, say it back in one or two lines, and only then start. If they change only one part, the rest of the plan is agreed. If they ask a question, answer it and wait again.

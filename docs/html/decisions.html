@@ -10,7 +10,7 @@
 <nav><a href="index.html">Skills</a> <a href="changelog.html">Changelog</a> <a href="spec.html">Specification</a> <a href="architecture.html">Architecture</a> <a href="decisions.html">Decisions</a> <a href="product-intent.html">Product intent</a> <a href="code-of-conduct.html">Code of conduct</a> <a href="contributing.html">Contributing</a> <a href="security.html">Security</a></nav>
 <main>
 <h1>Decisions</h1>
-<p>Version 0.2.0</p>
+<p>Version 0.3.0</p>
 <h2>ADR-001: the checks run locally (2026-12-15)</h2>
 <p><strong>Decision.</strong> <code>make gate</code> runs in a pre-commit hook. There is no hosted CI workflow.</p>
 <p><strong>Why.</strong> The whole gate takes seconds on a laptop, and one command cannot disagree with itself.</p>
@@ -23,6 +23,10 @@
 <p><strong>Decision.</strong> A skill lives in <code>skills/NNN-slug/</code>, numbered from 001 with no gap. The skill's name is the slug, without the number.</p>
 <p><strong>Why.</strong> The number gives the weekly order, and the name stays short when the skill is installed.</p>
 <p><strong>Cost.</strong> The folder must be renamed to the slug when it is installed.</p>
+<h2>ADR-005: a skill may carry its own hook (2026-12-16)</h2>
+<p><strong>Decision.</strong> A skill whose promise must hold can register a hook in its own front matter, with its script in the skill's folder and its tests in <code>tests/</code>.</p>
+<p><strong>Why.</strong> SCRUM first told agents to carry on, and they did, without the person's answer. New words alone could be ignored as well. A hook in the skill runs only where the skill is used and needs no settings to be changed.</p>
+<p><strong>Cost.</strong> The hook works in Claude Code only, needs <code>python3</code>, and reads a transcript format that may change. When it cannot read it, it asks the person.</p>
 <h2>ADR-004: the licence is MIT (2026-12-15)</h2>
 <p><strong>Decision.</strong> Everything here is under the MIT licence.</p>
 <p><strong>Why.</strong> A skill is meant to be copied into other people's projects, and MIT lets them do that with one condition: keep the notice.</p>

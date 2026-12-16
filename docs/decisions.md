@@ -1,6 +1,6 @@
 # Decisions
 
-Version 0.2.0
+Version 0.3.0
 
 ## ADR-001: the checks run locally (2026-12-15)
 
@@ -25,6 +25,14 @@ Version 0.2.0
 **Why.** The number gives the weekly order, and the name stays short when the skill is installed.
 
 **Cost.** The folder must be renamed to the slug when it is installed.
+
+## ADR-005: a skill may carry its own hook (2026-12-16)
+
+**Decision.** A skill whose promise must hold can register a hook in its own front matter, with its script in the skill's folder and its tests in `tests/`.
+
+**Why.** SCRUM first told agents to carry on, and they did, without the person's answer. New words alone could be ignored as well. A hook in the skill runs only where the skill is used and needs no settings to be changed.
+
+**Cost.** The hook works in Claude Code only, needs `python3`, and reads a transcript format that may change. When it cannot read it, it asks the person.
 
 ## ADR-004: the licence is MIT (2026-12-15)
 
