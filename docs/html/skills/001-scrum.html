@@ -3,22 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>001 · SCRUM: a status answer you can read in a minute</title>
+<title>001 · SCRUM: a daily scrum that waits for your answer</title>
 <style>body{font:16px/1.6 system-ui,sans-serif;margin:0 auto;padding:1rem 2rem;max-width:none}nav a{margin-right:1rem}pre{overflow-x:auto;background:#f6f6f6;padding:1rem}table{display:block;overflow-x:auto}img{max-width:100%;height:auto}td,th{white-space:nowrap;padding:.2rem .6rem}@media (prefers-color-scheme:dark){body{background:#111;color:#eee}pre{background:#222}a{color:#8cf}}</style>
 </head>
 <body>
 <nav><a href="../index.html">Skills</a> <a href="../changelog.html">Changelog</a> <a href="../spec.html">Specification</a> <a href="../architecture.html">Architecture</a> <a href="../decisions.html">Decisions</a> <a href="../product-intent.html">Product intent</a> <a href="../code-of-conduct.html">Code of conduct</a> <a href="../contributing.html">Contributing</a> <a href="../security.html">Security</a></nav>
 <main>
-<h1>001 · SCRUM: a status answer you can read in a minute</h1>
-<p>Ask an AI coding agent "where are we?" and you usually get a log: every file touched, every command run. This skill makes it answer the way a good team lead does at a daily scrum. It says what is done, what is next and what is at risk, and asks you only the questions that hold the work up.</p>
+<h1>001 · SCRUM: a daily scrum that waits for your answer</h1>
+<p>Ask an AI coding agent "where are we?" and you usually get a log: every file touched, every command run. This skill makes it answer the way a good team lead does at a daily scrum. It says what is done and what is at risk, proposes a plan for the day, and waits until you have answered.</p>
 <h2>What it does</h2>
 <ul>
 <li><strong>Checks before it speaks.</strong> It reads the repository, the open pull requests, the live version from production and the defect list. It does not answer from memory, and when it cannot read a source it says so.</li>
 <li><strong>Judges against the sprint goal.</strong> The first line says whether the work is on track for what the sprint promised, not just whether things were shipped.</li>
 <li><strong>Puts bad news first.</strong> Anything at risk comes early, before you have to ask.</li>
-<li><strong>Ends with what needs you.</strong> Each question comes with a recommendation and a reason. When nothing does, it says "Nothing needs you."</li>
-<li><strong>Keeps working.</strong> After the answer it carries on with the next item, unless that item waits on you.</li>
+<li><strong>Ends with what needs you.</strong> Each question comes with a recommendation and a reason. When nothing does, it says "Nothing else needs you."</li>
+<li><strong>Waits for you.</strong> It proposes today's plan, asks if it is right, and stops. Nothing starts until you reply.</li>
 </ul>
+<h2>How it is held to that</h2>
+<p>An instruction to wait can be ignored, so the skill carries a hook for Claude Code. It starts when the skill is first used in a session and goes away when you type <code>/clear</code>.</p>
+<ul>
+<li><strong>From the day's first scrum until you answer the plan,</strong> it refuses edits, commits, pushes, sub-agents and anything else it does not know to be reading. Another session's message, a finished background task, or something you typed before the plan was shown does not count.</li>
+<li><strong>It sees that you replied, not whether you said yes.</strong> If you answer with a question, the skill tells the agent to answer it and wait again.</li>
+<li><strong>It allows only simple read-only commands.</strong> If the scrum needs one of your own tools, name it in <code>scripts/allow.txt</code>, one command a line, such as <code>mytool status</code>.</li>
+<li><strong>Typing <code>/scrum</code> starts it at once.</strong> When the agent starts it from your words, such as "good morning", Claude Code may first ask you to allow the skill, because it carries a hook. If you refuse, there is no scrum and no hook.</li>
+<li><strong>It needs Python 3.9 or later</strong> as <code>python3</code>. It reads the session's own transcript on your machine and sends nothing anywhere.</li>
+<li><strong>It lasts for the session.</strong> After <code>/clear</code>, the next scrum asks again.</li>
+<li><strong>It is a guard rail, not a security boundary.</strong> It stops an agent that forgets, not one set on getting round it.</li>
+</ul>
+<p>Read <a href="https://github.com/marshallguillory86/AI-Frontier-skill-of-the-week/blob/main/skills/001-scrum/scripts/scrum_gate.py">the hook</a> before you install it, as you should any hook.</p>
 <h2>When to use it</h2>
 <p>Say "scrum", "status", "standup", "where are we" or "what's next", or start the day with "good morning". It is for a quick read on work in progress, not for planning a sprint.</p>
 <h2>What the answer looks like</h2>
@@ -27,28 +39,43 @@
 **Done** (since yesterday)
 - Customers can pay with a saved card (BUG-212), live.
 
-**Next**
-- The search index, started now, about a day by last week's estimate.
+**Plan for today** (proposed, nothing has started)
+1. Build the search index, about a day by last week's estimate.
+2. Put search on the product page.
 
 **At risk**
 - Search may slip a day while the payment fix waits on review.
 
 **Needs you**
 - Should search include archived items? I recommend no, because nobody asked for them.
+
+**Is this the right plan for today, or what should change?**
 </code></pre>
 <h2>Install</h2>
-<p><strong>Claude Code:</strong> copy the <code>001-scrum</code> folder to <code>~/.claude/skills/scrum/</code> for every project, or to <code>.claude/skills/scrum/</code> in one repository. Then type <code>/scrum</code>, or just ask "where are we?".</p>
-<p><strong>Claude.ai:</strong> download <a href="001-scrum.html">SKILL.md</a>, zip the folder, and upload it under Settings → Capabilities → Skills.</p>
-<p><strong>Other agents:</strong> most agents that read Agent Skills accept the same folder; see your agent's documentation for where skills live.</p>
+<p><strong>Claude Code:</strong> copy the <code>001-scrum</code> folder to <code>~/.claude/skills/scrum/</code> for every project, or to <code>.claude/skills/scrum/</code> in one repository. Then type <code>/clear</code> and <code>/scrum</code>. No skill can clear the chat for you.</p>
+<p><strong>Claude.ai:</strong> download the folder, zip it, and upload it under Settings → Capabilities → Skills.</p>
+<p><strong>Other agents:</strong> most agents that read Agent Skills accept the same folder; see your agent's documentation for where skills live. They follow the same text, but the hook is written for Claude Code and has been tested only there.</p>
 <h2>SKILL.md</h2>
 <pre><code>---
 name: scrum
-description: "Answer where the work stands, short and checked: done, next, at risk, and what needs the product owner. Use whenever they say SCRUM, status, standup, where are we, what is next, what is left, how much have we done, what is the plan for today, or open a new day with good morning. Not for planning a whole sprint and not for a personal day plan."
+description: "Hold the daily scrum with the product owner: show where the sprint goal stands, propose today's plan, then stop and wait for their answer before any work starts. Use whenever they say SCRUM, standup, good morning, what is the plan for today, where are we, what is next, or what is left. Not for planning a whole sprint and not for a personal day plan."
+hooks:
+  PreToolUse:
+    - matcher: "*"
+      hooks:
+        - type: command
+          command: 'for f in "$CLAUDE_PROJECT_DIR"/.claude/skills/*/scripts/scrum_gate.py "$HOME"/.claude/skills/*/scripts/scrum_gate.py; do [ -f "$f" ] &amp;&amp; exec python3 "$f"; done; echo "{\"systemMessage\": \"The SCRUM hook was not found, so nothing holds the agent until you answer.\"}"'
 ---
 
 # SCRUM
 
-The product owner reads this between other things, often while running several products at once. They want to know in under a minute what changed, what happens next and whether they are holding anything up. They do not want a log.
+The product owner reads this between other things, often while running several products at once. They want to know in under a minute what changed, agree today's plan, and clear what is in the way. They do not want a log.
+
+## Start clean
+
+A scrum works best in a fresh session. No skill can run `/clear`; only the product owner can. If this session already holds earlier work, save what the next session needs in your notes, then say: "Saved. Type /clear, then /scrum." and stop there. If they would rather go on here, go on.
+
+If today's plan is already agreed in this session and they only ask where things stand, give the report without the plan question, and the agreed work carries on.
 
 ## Find out
 
@@ -71,27 +98,39 @@ If a source cannot be read, say so in one line. Do not guess.
 **Done** (since &lt;when&gt;)
 - &lt;what a person can now do or no longer suffers&gt;, live or not yet live
 
-**Next**
-- &lt;what you are doing now&gt;, and when it should be finished
-- &lt;what follows&gt;
+**Plan for today** (proposed, nothing has started)
+1. &lt;the first thing, and how it moves the sprint goal&gt;
+2. &lt;what follows&gt;
 
 **At risk**
 - &lt;what may not make it, and why&gt;
 
 **Needs you**
 - &lt;the question or thing to try, in plain words&gt;. I recommend &lt;X&gt;, because &lt;reason&gt;.
+
+**Is this the right plan for today, or what should change?**
 ```
 
 - At most three bullets in each part, about 150 words in all. The rest can wait for a question.
 - The first line must survive the sprint goal. Defects fixed and releases shipped are not "on track" when the goal has not been started; say that it has not.
 - Leave "At risk" out only when nothing is. Bad news comes from you, early, not from their next question.
 - "Done" means live, or say what is missing: "built, not released".
-- Open defects come before features in "Next".
+- Open defects come before features in the plan.
 - Plain words first, the ticket number after: "the video upload fix (BUG-525)".
-- If nothing needs them, write "Nothing needs you." They look for that line.
+- If nothing else needs them, write "Nothing else needs you." They look for that line. The question about the plan is always asked.
 - Give a time only with a basis: a past run, an estimate on record. Otherwise say what it depends on.
 
-Then carry on with "Next" in the same turn, unless it waits on the product owner.
+## Then stop and wait
+
+The scrum is a conversation, and the plan is the product owner's to change. End your turn after the question. Until they answer:
+
+- Start nothing: no edits, commits, sub-agents, pushes, releases or timers. "Good morning" and silence are not a yes.
+- Do not ask another session to start anything. Answer a session that writes to you with "waiting for the scrum".
+- A deploy that is already running carries on. If a release is half done and needs another step from you, say so first and put that step at the top of the plan.
+
+In Claude Code a hook in this skill holds you to it: until the person has answered the plan, only reading works. It looks for a question about the plan, so ask it in the words above. Use simple read-only commands, one step at a time, with no `$(...)` and no scripts. If something is refused, do not look for a way round it; finish the scrum and wait.
+
+When they answer, change the plan to match, say it back in one or two lines, and only then start. If they change only one part, the rest of the plan is agreed. If they ask a question, answer it and wait again.
 </code></pre>
 </main>
 </body>

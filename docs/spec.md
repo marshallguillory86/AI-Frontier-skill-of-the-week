@@ -1,6 +1,6 @@
 # Specification
 
-Version 0.3.0
+Version 0.4.0
 
 The repository publishes one Agent Skill a week. Two small tools keep it honest: a
 checker that refuses a malformed skill, and a site builder that renders every
@@ -11,6 +11,7 @@ document into one browsable HTML site under `docs/html/`.
 ```
 skills/NNN-slug/SKILL.md    the skill: YAML front matter, then instructions
 skills/NNN-slug/README.md   what it does, when to use it, how to install it
+skills/NNN-slug/scripts/    optional: code the skill runs, tested under tests/
 README.md                   the index: links every skill folder
 CHANGELOG.md                one entry per release
 docs/spec.md                this file
@@ -65,7 +66,28 @@ other file under `docs/html/`. With `--check` it writes nothing, prints the
 paths that differ, and exits 1 when the committed site is not what the sources
 build.
 
+## The SCRUM hook: `skills/001-scrum/scripts/scrum_gate.py`
+
+Claude Code runs it before every tool call once the skill is used in a session.
+
+- H1. From the day's first scrum until the person answers its plan, a call that is not
+  known to read only is refused, with the reason.
+- H2. An answer is what the person typed after the agent asked about the plan,
+  or their answer in a question dialog that asked about it.
+  Another session's message, a background task's notice, another hook's text,
+  an interruption, a compaction summary and the scrum command itself are not.
+  Midnight is not an answer either.
+- H3. A shell command is allowed only when every step of it is on the read-only
+  list or in `allow.txt`. Whatever the hook cannot parse is refused.
+- H4. The session's own notes may be written, and another session may be told
+  "waiting for the scrum".
+- H5. After a reply, nothing more is refused that day. A scrum on a new day
+  waits again.
+- H6. When no scrum can be found in the transcript, the person is asked.
+- H7. When the hook's file cannot be found, nothing is blocked and the person
+  is told.
+
 ## The gate: `make gate`
 
-Lint (ruff), the tests with branch coverage of `tools/` at 92% or more, the
+Lint (ruff), the tests with branch coverage of `tools/` and `skills/` at 92% or more, the
 checker, and the site check. The pre-commit hook runs it.

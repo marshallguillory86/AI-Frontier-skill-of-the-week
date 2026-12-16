@@ -1,0 +1,4 @@
+# path	kind	value	reason: lists that stay in code on purpose
+skills/001-scrum/scripts/scrum_gate.py	list	READERS	the rule itself: what counts as only reading, matched with the parsing beside it and held by tests; a project adds its own commands in allow.txt, which is data
+skills/001-scrum/scripts/scrum_gate.py	list	PLAIN	the rule itself: what counts as only reading, matched with the parsing beside it and held by tests; a project adds its own commands in allow.txt, which is data
+skills/001-scrum/scripts/scrum_gate.py	list	GIT	the rule itself: what counts as only reading, matched with the parsing beside it and held by tests; a project adds its own commands in allow.txt, which is data
