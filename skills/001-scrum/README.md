@@ -14,11 +14,12 @@ Ask an AI coding agent "where are we?" and you usually get a log: every file tou
 
 An instruction to wait can be ignored, so the skill carries a hook for Claude Code. It starts when the skill is first used in a session and goes away when you type `/clear`.
 
-- **From the day's first scrum until you reply,** it refuses edits, commits, pushes, sub-agents and anything else it does not know to be reading. A message from another session or a finished background task does not count as your reply.
+- **From the day's first scrum until you answer the plan,** it refuses edits, commits, pushes, sub-agents and anything else it does not know to be reading. Another session's message, a finished background task, or something you typed before the plan was shown does not count.
 - **It sees that you replied, not whether you said yes.** If you answer with a question, the skill tells the agent to answer it and wait again.
 - **It allows only simple read-only commands.** If the scrum needs one of your own tools, name it in `scripts/allow.txt`, one command a line, such as `mytool status`.
 - **Typing `/scrum` starts it at once.** When the agent starts it from your words, such as "good morning", Claude Code may first ask you to allow the skill, because it carries a hook. If you refuse, there is no scrum and no hook.
 - **It needs Python 3.9 or later** as `python3`. It reads the session's own transcript on your machine and sends nothing anywhere.
+- **It lasts for the session.** After `/clear`, the next scrum asks again.
 - **It is a guard rail, not a security boundary.** It stops an agent that forgets, not one set on getting round it.
 
 Read [the hook](scripts/scrum_gate.py) before you install it, as you should any hook.
@@ -50,7 +51,7 @@ Say "scrum", "status", "standup", "where are we" or "what's next", or start the 
 
 ## Install
 
-**Claude Code:** copy the `001-scrum` folder to `~/.claude/skills/scrum/` for every project, or to `.claude/skills/scrum/` in one repository. Keep the name `scrum`, because the hook is looked for there. Then type `/clear` and `/scrum`. No skill can clear the chat for you.
+**Claude Code:** copy the `001-scrum` folder to `~/.claude/skills/scrum/` for every project, or to `.claude/skills/scrum/` in one repository. Then type `/clear` and `/scrum`. No skill can clear the chat for you.
 
 **Claude.ai:** download the folder, zip it, and upload it under Settings → Capabilities → Skills.
 

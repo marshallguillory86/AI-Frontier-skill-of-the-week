@@ -71,11 +71,13 @@ build.</p>
 <h2>The SCRUM hook: <code>skills/001-scrum/scripts/scrum_gate.py</code></h2>
 <p>Claude Code runs it before every tool call once the skill is used in a session.</p>
 <ul>
-<li>H1. From the day's first scrum until the person replies, a call that is not
+<li>H1. From the day's first scrum until the person answers its plan, a call that is not
   known to read only is refused, with the reason.</li>
-<li>H2. A reply is what the person typed, or their answer in a question dialog.
-  Another session's message, a background task's notice, another hook's text
-  and the scrum command itself are not replies.</li>
+<li>H2. An answer is what the person typed after the agent asked about the plan,
+  or their answer in a question dialog that asked about it.
+  Another session's message, a background task's notice, another hook's text,
+  an interruption, a compaction summary and the scrum command itself are not.
+  Midnight is not an answer either.</li>
 <li>H3. A shell command is allowed only when every step of it is on the read-only
   list or in <code>allow.txt</code>. Whatever the hook cannot parse is refused.</li>
 <li>H4. The session's own notes may be written, and another session may be told
@@ -83,6 +85,8 @@ build.</p>
 <li>H5. After a reply, nothing more is refused that day. A scrum on a new day
   waits again.</li>
 <li>H6. When no scrum can be found in the transcript, the person is asked.</li>
+<li>H7. When the hook's file cannot be found, nothing is blocked and the person
+  is told.</li>
 </ul>
 <h2>The gate: <code>make gate</code></h2>
 <p>Lint (ruff), the tests with branch coverage of <code>tools/</code> and <code>skills/</code> at 92% or more, the

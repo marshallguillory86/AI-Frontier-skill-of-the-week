@@ -6,7 +6,7 @@ hooks:
     - matcher: "*"
       hooks:
         - type: command
-          command: 'f="$CLAUDE_PROJECT_DIR/.claude/skills/scrum/scripts/scrum_gate.py"; [ -f "$f" ] || f="$HOME/.claude/skills/scrum/scripts/scrum_gate.py"; exec python3 "$f"'
+          command: 'for f in "$CLAUDE_PROJECT_DIR"/.claude/skills/*/scripts/scrum_gate.py "$HOME"/.claude/skills/*/scripts/scrum_gate.py; do [ -f "$f" ] && exec python3 "$f"; done; echo "{\"systemMessage\": \"The SCRUM hook was not found, so nothing holds the agent until you answer.\"}"'
 ---
 
 # SCRUM
@@ -17,7 +17,7 @@ The product owner reads this between other things, often while running several p
 
 A scrum works best in a fresh session. No skill can run `/clear`; only the product owner can. If this session already holds earlier work, save what the next session needs in your notes, then say: "Saved. Type /clear, then /scrum." and stop there. If they would rather go on here, go on.
 
-If today's plan is already agreed and they only ask where things stand, give the report without the plan question, and the agreed work carries on.
+If today's plan is already agreed in this session and they only ask where things stand, give the report without the plan question, and the agreed work carries on.
 
 ## Find out
 
@@ -68,8 +68,8 @@ The scrum is a conversation, and the plan is the product owner's to change. End 
 
 - Start nothing: no edits, commits, sub-agents, pushes, releases or timers. "Good morning" and silence are not a yes.
 - Do not ask another session to start anything. Answer a session that writes to you with "waiting for the scrum".
-- One exception: a release or deploy already under way is finished safely, and you say so in the scrum.
+- A deploy that is already running carries on. If a release is half done and needs another step from you, say so first and put that step at the top of the plan.
 
-In Claude Code a hook in this skill holds you to it: until the person replies, only reading works. Use simple read-only commands, one step at a time, with no `$(...)` and no scripts. If something is refused, do not look for a way round it; finish the scrum and wait.
+In Claude Code a hook in this skill holds you to it: until the person has answered the plan, only reading works. It looks for a question about the plan, so ask it in the words above. Use simple read-only commands, one step at a time, with no `$(...)` and no scripts. If something is refused, do not look for a way round it; finish the scrum and wait.
 
 When they answer, change the plan to match, say it back in one or two lines, and only then start. If they change only one part, the rest of the plan is agreed. If they ask a question, answer it and wait again.

@@ -70,11 +70,13 @@ build.
 
 Claude Code runs it before every tool call once the skill is used in a session.
 
-- H1. From the day's first scrum until the person replies, a call that is not
+- H1. From the day's first scrum until the person answers its plan, a call that is not
   known to read only is refused, with the reason.
-- H2. A reply is what the person typed, or their answer in a question dialog.
-  Another session's message, a background task's notice, another hook's text
-  and the scrum command itself are not replies.
+- H2. An answer is what the person typed after the agent asked about the plan,
+  or their answer in a question dialog that asked about it.
+  Another session's message, a background task's notice, another hook's text,
+  an interruption, a compaction summary and the scrum command itself are not.
+  Midnight is not an answer either.
 - H3. A shell command is allowed only when every step of it is on the read-only
   list or in `allow.txt`. Whatever the hook cannot parse is refused.
 - H4. The session's own notes may be written, and another session may be told
@@ -82,6 +84,8 @@ Claude Code runs it before every tool call once the skill is used in a session.
 - H5. After a reply, nothing more is refused that day. A scrum on a new day
   waits again.
 - H6. When no scrum can be found in the transcript, the person is asked.
+- H7. When the hook's file cannot be found, nothing is blocked and the person
+  is told.
 
 ## The gate: `make gate`
 

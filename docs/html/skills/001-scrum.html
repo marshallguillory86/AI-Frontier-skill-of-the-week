@@ -22,11 +22,12 @@
 <h2>How it is held to that</h2>
 <p>An instruction to wait can be ignored, so the skill carries a hook for Claude Code. It starts when the skill is first used in a session and goes away when you type <code>/clear</code>.</p>
 <ul>
-<li><strong>From the day's first scrum until you reply,</strong> it refuses edits, commits, pushes, sub-agents and anything else it does not know to be reading. A message from another session or a finished background task does not count as your reply.</li>
+<li><strong>From the day's first scrum until you answer the plan,</strong> it refuses edits, commits, pushes, sub-agents and anything else it does not know to be reading. Another session's message, a finished background task, or something you typed before the plan was shown does not count.</li>
 <li><strong>It sees that you replied, not whether you said yes.</strong> If you answer with a question, the skill tells the agent to answer it and wait again.</li>
 <li><strong>It allows only simple read-only commands.</strong> If the scrum needs one of your own tools, name it in <code>scripts/allow.txt</code>, one command a line, such as <code>mytool status</code>.</li>
 <li><strong>Typing <code>/scrum</code> starts it at once.</strong> When the agent starts it from your words, such as "good morning", Claude Code may first ask you to allow the skill, because it carries a hook. If you refuse, there is no scrum and no hook.</li>
 <li><strong>It needs Python 3.9 or later</strong> as <code>python3</code>. It reads the session's own transcript on your machine and sends nothing anywhere.</li>
+<li><strong>It lasts for the session.</strong> After <code>/clear</code>, the next scrum asks again.</li>
 <li><strong>It is a guard rail, not a security boundary.</strong> It stops an agent that forgets, not one set on getting round it.</li>
 </ul>
 <p>Read <a href="https://github.com/marshallguillory86/AI-Frontier-skill-of-the-week/blob/main/skills/001-scrum/scripts/scrum_gate.py">the hook</a> before you install it, as you should any hook.</p>
@@ -51,7 +52,7 @@
 **Is this the right plan for today, or what should change?**
 </code></pre>
 <h2>Install</h2>
-<p><strong>Claude Code:</strong> copy the <code>001-scrum</code> folder to <code>~/.claude/skills/scrum/</code> for every project, or to <code>.claude/skills/scrum/</code> in one repository. Keep the name <code>scrum</code>, because the hook is looked for there. Then type <code>/clear</code> and <code>/scrum</code>. No skill can clear the chat for you.</p>
+<p><strong>Claude Code:</strong> copy the <code>001-scrum</code> folder to <code>~/.claude/skills/scrum/</code> for every project, or to <code>.claude/skills/scrum/</code> in one repository. Then type <code>/clear</code> and <code>/scrum</code>. No skill can clear the chat for you.</p>
 <p><strong>Claude.ai:</strong> download the folder, zip it, and upload it under Settings → Capabilities → Skills.</p>
 <p><strong>Other agents:</strong> most agents that read Agent Skills accept the same folder; see your agent's documentation for where skills live. They follow the same text, but the hook is written for Claude Code and has been tested only there.</p>
 <h2>SKILL.md</h2>
@@ -63,7 +64,7 @@ hooks:
     - matcher: "*"
       hooks:
         - type: command
-          command: 'f="$CLAUDE_PROJECT_DIR/.claude/skills/scrum/scripts/scrum_gate.py"; [ -f "$f" ] || f="$HOME/.claude/skills/scrum/scripts/scrum_gate.py"; exec python3 "$f"'
+          command: 'for f in "$CLAUDE_PROJECT_DIR"/.claude/skills/*/scripts/scrum_gate.py "$HOME"/.claude/skills/*/scripts/scrum_gate.py; do [ -f "$f" ] &amp;&amp; exec python3 "$f"; done; echo "{\"systemMessage\": \"The SCRUM hook was not found, so nothing holds the agent until you answer.\"}"'
 ---
 
 # SCRUM
@@ -74,7 +75,7 @@ The product owner reads this between other things, often while running several p
 
 A scrum works best in a fresh session. No skill can run `/clear`; only the product owner can. If this session already holds earlier work, save what the next session needs in your notes, then say: "Saved. Type /clear, then /scrum." and stop there. If they would rather go on here, go on.
 
-If today's plan is already agreed and they only ask where things stand, give the report without the plan question, and the agreed work carries on.
+If today's plan is already agreed in this session and they only ask where things stand, give the report without the plan question, and the agreed work carries on.
 
 ## Find out
 
@@ -125,9 +126,9 @@ The scrum is a conversation, and the plan is the product owner's to change. End 
 
 - Start nothing: no edits, commits, sub-agents, pushes, releases or timers. "Good morning" and silence are not a yes.
 - Do not ask another session to start anything. Answer a session that writes to you with "waiting for the scrum".
-- One exception: a release or deploy already under way is finished safely, and you say so in the scrum.
+- A deploy that is already running carries on. If a release is half done and needs another step from you, say so first and put that step at the top of the plan.
 
-In Claude Code a hook in this skill holds you to it: until the person replies, only reading works. Use simple read-only commands, one step at a time, with no `$(...)` and no scripts. If something is refused, do not look for a way round it; finish the scrum and wait.
+In Claude Code a hook in this skill holds you to it: until the person has answered the plan, only reading works. It looks for a question about the plan, so ask it in the words above. Use simple read-only commands, one step at a time, with no `$(...)` and no scripts. If something is refused, do not look for a way round it; finish the scrum and wait.
 
 When they answer, change the plan to match, say it back in one or two lines, and only then start. If they change only one part, the rest of the plan is agreed. If they ask a question, answer it and wait again.
 </code></pre>

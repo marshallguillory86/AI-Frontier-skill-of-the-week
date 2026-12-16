@@ -2,8 +2,9 @@
 """The SCRUM skill's hook: nothing starts until the person has answered the scrum.
 
 Claude Code runs this before every tool call once the skill has been used in a session, and stops when the session
-ends or is cleared. From the day's first scrum until the person replies, it allows only what reads. A message from
-another session, a finished background task or another hook is not the person's reply.
+ends or is cleared. From the day's first scrum until the person answers the plan, it allows only what reads. A message
+from another session, a finished background task or another hook is not the person's answer, and neither is anything
+typed before the plan was shown.
 
 It reads the session's own transcript to tell who wrote what. When it cannot, it asks the person instead of guessing.
 Python 3.9, standard library only. It sends nothing anywhere.
@@ -22,15 +23,19 @@ from pathlib import Path
 EXTRA = Path(__file__).with_name("allow.txt")
 
 WAIT = ("The scrum is waiting for the person's answer, so nothing may start yet. Reading is allowed, with simple "
-        "commands only. Show the plan, ask if it is right, and end your turn.")
+        "commands only. Show the plan, ask \"Is this the right plan for today, or what should change?\", and end "
+        "your turn.")
 UNSURE = "The SCRUM skill cannot tell whether you have answered today's scrum. Allow this step?"
 
 READERS = {
     "Read", "Glob", "Grep", "LS", "NotebookRead", "WebFetch", "WebSearch", "ToolSearch", "AskUserQuestion", "Skill",
-    "ListAgents", "TodoWrite", "TaskList", "TaskGet", "TaskOutput", "TaskStop", "BashOutput", "KillShell", "CronList",
-    "CronDelete", "ReadNotifications", "ListMcpResourcesTool", "ReadMcpResourceTool", "ReadMcpResourceDirTool",
+    "ListAgents", "TodoWrite", "TaskList", "TaskGet", "TaskOutput", "BashOutput", "CronList", "ReadNotifications",
+    "ListMcpResourcesTool", "ReadMcpResourceTool", "ReadMcpResourceDirTool",
 }
 MCP_READER = re.compile(r"^(get|list|read|search|find|describe|whoami)(_|$)")
+MCP_WRITER = re.compile(r"(^|_)(create|replace|update|delete|remove|add|set|send|write|run|execute)(_|$)")
+# The question that shows a plan was put to the person: one sentence that asks about the plan.
+ASKS_PLAN = re.compile(r"\bplan\b[^.\n?]*\?", re.IGNORECASE)
 NOTES = re.compile(r"/\.claude/projects/[^/]+/memory/[^/]+\.md$")
 
 PLAIN = {
@@ -40,7 +45,7 @@ PLAIN = {
 }
 # Commands that read unless they are given one of these.
 UNLESS = {
-    "sort": ("-o", "--output"),
+    "sort": ("--output",),
     "rg": ("--pre", "--hostname-bin"),
     "find": ("-exec", "-ok", "-delete", "-fprint", "-fls"),
 }
@@ -58,6 +63,12 @@ GH = {
     "pr": {"list", "view", "checks", "status", "diff"}, "run": {"list", "view", "watch"}, "issue": {"list", "view"},
     "release": {"list", "view"}, "repo": {"list", "view"}, "workflow": {"list", "view"},
 }
+GH_API_PLAIN = {"-i", "--include", "--paginate", "--slurp", "--verbose", "--method=GET"}
+GH_API_VALUE = {"-q", "--jq", "-t", "--template", "-H", "--header", "--cache", "--hostname"}
+# A redirect that writes nothing, a separator between steps, and one word with its quoted parts.
+NOWHERE = re.compile(r"(?:\d*|&)>\s*/dev/null(?=[\s;|&]|$)|\d*>&[12](?=[\s;|&]|$)")
+BETWEEN = re.compile(r"\|\||&&|[;|&\n]")
+WORD = re.compile(r"""(?:'[^']*'|"(?:\\.|[^"\\])*"|\\.|[^\s;|&()<>'"\\])+""", re.DOTALL)
 CURL_PLAIN = set("sSLfiIvgk")
 CURL_LONG = {"--silent", "--show-error", "--location", "--fail", "--head", "--include", "--compressed"}
 CURL_LONG_VALUE = {"--max-time", "--connect-timeout", "--header", "--write-out", "--user-agent", "--retry"}
@@ -84,12 +95,19 @@ def curl_reads(args: list[str]) -> bool:
     return True
 
 
+def grouped(arg: str, letter: str) -> bool:
+    """Whether a group of short flags, such as -uo, holds this letter."""
+    return bool(re.match(r"^-[^-]", arg)) and letter in arg
+
+
 def git_reads(args: list[str]) -> bool:
     while args and args[0] in ("-C", "--no-pager"):
         args = args[2 if args[0] == "-C" else 1:]
     if not args or any(a.startswith(GIT_RUNS) for a in args):
         return False
     verb, rest = args[0], args[1:]
+    if verb == "grep" and any(grouped(a, "O") for a in rest):
+        return False
     if verb == "fetch":
         return all(a in ("-q", "--quiet", "--all", "--prune", "-p", "--tags") or re.match(r"^[\w./][\w./-]*$", a)
                    for a in rest)
@@ -108,11 +126,14 @@ def git_reads(args: list[str]) -> bool:
 def gh_reads(args: list[str]) -> bool:
     if args[:1] != ["api"]:
         return len(args) > 1 and args[1] in GH.get(args[0], ())
-    for i, arg in enumerate(args):
+    rest = iter(args[1:])
+    for arg in rest:
         if arg in ("-X", "--method"):
-            if args[i + 1:i + 2] != ["GET"]:
+            if next(rest, None) != "GET":
                 return False
-        elif arg.startswith(("-X", "--method=", "-f", "-F", "--field", "--raw-field", "--input")):
+        elif arg in GH_API_VALUE:
+            next(rest, None)
+        elif arg.startswith("-") and arg not in GH_API_PLAIN:
             return False
     return True
 
@@ -129,9 +150,14 @@ def extra_reads(words: list[str]) -> bool:
 
 
 def step_reads(words: list[str]) -> bool:
-    name, args = words[0], words[1:]
+    return known_reads(words[0], words[1:]) or extra_reads(words)
+
+
+def known_reads(name: str, args: list[str]) -> bool:
     if name in PLAIN:
         return True
+    if name == "sort" and any(grouped(a, "o") for a in args):
+        return False
     if name in UNLESS:
         return not any(a.startswith(UNLESS[name]) for a in args)
     if name == "uniq":
@@ -145,30 +171,30 @@ def step_reads(words: list[str]) -> bool:
         return gh_reads(args)
     if name == "curl":
         return curl_reads(args)
-    return extra_reads(words)
+    return False
 
 
 def command_reads(command: str) -> bool:
     """Whether every step of a shell command only reads. Anything it does not understand does not."""
     if "`" in command or "$(" in command:
         return False
-    lexer = shlex.shlex(command, posix=True, punctuation_chars="();<>|&\n")
-    lexer.whitespace, lexer.commenters, lexer.whitespace_split = " \t\r", "", True
-    try:
-        tokens = list(lexer)
-    except ValueError:
-        return False
     steps: list[list[str]] = [[]]
-    rest = iter(tokens)
-    for token in rest:
-        if token and set(token) <= set(";|&\n"):
-            steps.append([])
-        elif token and set(token) <= set("();<>|&\n"):
-            target = next(rest, "")
-            if not (token == ">" and target == "/dev/null" or token == ">&" and target in ("1", "2")):
-                return False
+    at = 0
+    while at < len(command):
+        if command[at] in " \t\r":
+            at += 1
+            continue
+        for kind in (NOWHERE, BETWEEN, WORD):
+            found = kind.match(command, at)
+            if found:
+                break
         else:
-            steps[-1].append(token)
+            return False
+        at = found.end()
+        if kind is BETWEEN:
+            steps.append([])
+        elif kind is WORD:
+            steps[-1] += shlex.split(found.group())
     steps = [s for s in steps if s]
     return bool(steps) and all(step_reads(s) for s in steps)
 
@@ -184,7 +210,8 @@ def only_reads(tool: str, given: dict) -> bool:
     if tool == "SendMessage":
         text = str(given.get("message", ""))
         return len(text) <= 300 and "waiting for the scrum" in text.lower()
-    return tool.startswith("mcp__") and bool(MCP_READER.match(tool.rsplit("__", 1)[-1]))
+    name = tool.rsplit("__", 1)[-1]
+    return tool.startswith("mcp__") and bool(MCP_READER.match(name)) and not MCP_WRITER.search(name)
 
 
 def blocks(content) -> list[dict]:
@@ -206,15 +233,23 @@ def starts_scrum(row: dict, content) -> bool:
     return row.get("type") == "user" and is_scrum_command(content)
 
 
+def shows_plan(row: dict, content) -> bool:
+    """Whether the agent asked about the plan here, in its text or in a question dialog."""
+    asked = [json.dumps(b.get("input")) for b in blocks(content) if b.get("name") == "AskUserQuestion"]
+    return row.get("type") == "assistant" and any(ASKS_PLAN.search(t) for t in [text_of(content), *asked])
+
+
 def persons(origin, text: str) -> bool:
     """Whether the person typed it. Without a recorded origin, text that starts with a tag came from a program."""
+    if text.lstrip().startswith("[Request interrupted by user"):
+        return False
     if origin:
         return origin.get("kind") == "human"
     return bool(text.strip()) and not text.lstrip().startswith("<")
 
 
 def is_reply(row: dict, content, questions: set) -> bool:
-    if row.get("isMeta") or row.get("isSidechain"):
+    if row.get("isMeta") or row.get("isSidechain") or row.get("isCompactSummary"):
         return False
     if row.get("type") == "attachment":
         given = row.get("attachment") or {}
@@ -235,8 +270,8 @@ def day_of(row: dict):
 
 
 def state(transcript: str) -> str:
-    """'waiting' after today's first scrum, 'answered' once the person replied, 'unknown' when no scrum is found."""
-    today, found, questions = datetime.now().astimezone().date(), "unknown", set()
+    """'waiting' from a day's first scrum, 'answered' once the person answered its plan, 'unknown' without a scrum."""
+    found, day, planned, questions = "unknown", None, False, set()
     with open(transcript, encoding="utf-8") as lines:
         for line in lines:
             try:
@@ -246,12 +281,14 @@ def state(transcript: str) -> str:
             if not isinstance(row, dict):
                 continue
             content = (row.get("message") or {}).get("content")
-            questions |= {b.get("id") for b in blocks(content) if b.get("name") == "AskUserQuestion"}
-            if found == "waiting":
-                if is_reply(row, content, questions):
-                    return "answered"
-            elif starts_scrum(row, content):
-                found = "waiting" if day_of(row) == today else "answered"
+            if found != "waiting":
+                if starts_scrum(row, content) and (found == "unknown" or day_of(row) != day):
+                    found, day, planned = "waiting", day_of(row), False
+            elif shows_plan(row, content):
+                planned = True
+                questions |= {b.get("id") for b in blocks(content) if b.get("name") == "AskUserQuestion"}
+            elif planned and is_reply(row, content, questions):
+                found = "answered"
     return found
 
 
