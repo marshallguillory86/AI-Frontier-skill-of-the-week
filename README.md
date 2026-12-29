@@ -53,7 +53,7 @@ The [specification](docs/spec.md) says what the tools must do. The reasons are i
 
 Everyone here follows the [code of conduct](CODE_OF_CONDUCT.md).
 
-## Related projects
+## Related products
 
 - [maintainability-agent](https://github.com/marshallguillory86/maintainability-agent): audits code and gives an AI agent a work order with a fixed scope.
 - [secure-code-agent](https://github.com/marshallguillory86/secure-code-agent): the same idea for security.
