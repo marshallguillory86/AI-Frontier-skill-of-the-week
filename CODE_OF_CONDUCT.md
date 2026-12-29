@@ -1,6 +1,6 @@
 # Code of conduct
 
-This project adopts the [Contributor Covenant](https://www.contributor-covenant.org/version/2/1/code_of_conduct/), version 2.1.
+This repository adopts the [Contributor Covenant](https://www.contributor-covenant.org/version/2/1/code_of_conduct/), version 2.1.
 
 In short: be respectful, take criticism well, and focus on what helps. Harassment, personal attacks and publishing someone's private information are not accepted.
 
